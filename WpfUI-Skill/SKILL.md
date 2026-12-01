@@ -1,7 +1,7 @@
 ---
 name: wpfui-skill
 description: WPF 现代化界面开发技能，基于 Snet.Windows.Core 和 Snet.Windows.Controls 库，支持自定义窗口、MVVM 架构、深色/浅色主题切换、中英文多语言、PropertyGrid 属性编辑器、全部内置控件（Button/ComboBox/TextBox/LED/分页/代码编辑器/颜色选择器/文件选择器/内置表格/树形列表等 20+ 子控件）、拖拽控件、LED 指示灯、分页栏、系统托盘、消息对话框等完整 WPF 桌面应用开发能力。支持"一句话"生成完整 WPF 界面。
-version: 1.0.1.10
+version: 1.0.1.11
 metadata:
   hermes:
     tags: [wpf, desktop, mvvm, ui, theme, localization, property-grid, drag-drop, dotnet]
@@ -89,14 +89,14 @@ AI 先用大白话问用户：
 
 ### NuGet 安装
 
-安装基线 `26.316.1` 已于 2026-11-13 核对 NuGet；源码项目版本 `1.0.0.0` 与内部 `ProjectReference` 是构建配置，不用于安装命令。当前源码行为可能晚于发布包，生成代码时按实际安装包核验，不能把源码更新自动归入该包。
+安装基线 `26.335.1` 已于 2026-12-01 核对 NuGet；源码项目版本 `1.0.0.0` 与内部 `ProjectReference` 是构建配置，不用于安装命令。当前源码行为可能晚于发布包，生成代码时按实际安装包核验，不能把源码更新自动归入该包。
 
 ```bash
 # 核心库（必装）
-dotnet add package Snet.Windows.Core -v 26.316.1
+dotnet add package Snet.Windows.Core -v 26.335.1
 
 # 控件库（按需）
-dotnet add package Snet.Windows.Controls -v 26.316.1
+dotnet add package Snet.Windows.Controls -v 26.335.1
 ```
 
 当前工作树目标框架为 `net10.0-windows;net11.0-windows`，示例程序及测试为 net11；这是未提交源码配置，不用于断言旧安装基线包支持 net11。
@@ -2848,6 +2848,7 @@ public class AddressModelCore : DaqPluginOperateModel.ReadModel, IAddressModel
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.11 | 2026-12-01 | WpfMUI@56ed978, include_worktree=false。安装基线 26.335.1。核对 WPF 变更与安装示例。 工作树清单见 D:/codex/.docs-sync/2026-12-01-171433/repository-baseline.json。 |
 | 1.0.1.10 | 2026-11-13 | 同步 WpfMUI@b34f0bc（include_worktree=true，6项工作树文件见本轮外部状态）；新增窗口独立 DialogHost/对话框共用队列、持久化与线程边界、PropertyGrid/编辑器/托盘行为；强制 Snet.Windows.Controls 优先，缺能力才用 Wpf.Ui，禁止原生交互控件回退；参考 Debug@429cb40 / Daq@0a7d5c9。 |
 | 1.0.1.9 | 2026-10-29 | 同步WpfMUI@2131aa9（include_worktree=false）及Shunnet@89038d2（include_worktree=true，10个packer文件见本轮外部状态）：安装基线26.301.1，MaterialDesignThemes5.4.0、Management/Drawing10.0.14。 |
 | 1.0.1.8 | 2026-10-16 | 同步 WpfMUI @597b032、Shunnet @70421a7（`include_worktree=false`，源码干净）：System.Management/System.Drawing.Common 10.0.13，区分当前源码ProjectReference依赖图与26.283.1安装基线。 |

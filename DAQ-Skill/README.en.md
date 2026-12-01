@@ -1,6 +1,6 @@
 # DAQ-Skill — Industrial IoT Data Acquisition Skill
 
-**Version:** 1.0.1.12
+**Version:** 1.0.1.13
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10.0
@@ -54,7 +54,7 @@ A full-stack industrial IoT data acquisition library based on the [Snet](https:/
 | `Snet.Omron` | Omron Fins/CIP/HostLink/CMode | `OmronOperate` | 8 |
 | `Snet.OrientalMotor` | OrientalMotor EIP stepper drive | `OrientalMotorOperate` | 1 |
 | `Snet.Inovance` | Inovance TCP/Serial/CIP/Easy/ComputerLink | `InovanceOperate` | 6 |
-| `Snet.Opc` | OPC UA Client/Server + DA Client/HTTP | `OpcUaClientOperate` / `OpcUaServiceOperate` / `OpcDaClientOperate` / `OpcDaHttpOperate` | 4 classes |
+| `Snet.Opc` | OPC UA Client/Server + DA Client/HTTP | `OpcUaClientOperate` / `OpcUaServiceOperate` / `OpcDaClientOperate` / `OpcDaHttpClientOperate` / `OpcDaHttpServiceOperate` | 5 classes |
 | `Snet.AllenBradley` | Allen-Bradley CIP/PCCC/SLC/DF1 | `AllenBradleyOperate` | 6 |
 | `Snet.Delta` | Delta TCP/Serial/ASCII | `DeltaOperate` | 5 |
 | `Snet.Keyence` | Keyence MC/Nano/KvOld | `KeyenceOperate` | 5 |
@@ -134,8 +134,8 @@ dotnet new console -n DaqDemo && cd DaqDemo
 # ⚠️ Always pin the version! Check nuget.org for the latest:
 #   https://www.nuget.org/packages/Snet.Siemens
 #   https://www.nuget.org/packages/Snet.Mqtt
-dotnet add package Snet.Siemens -v 26.316.1
-dotnet add package Snet.Mqtt -v 26.316.1
+dotnet add package Snet.Siemens -v 26.335.1
+dotnet add package Snet.Mqtt -v 26.335.1
 
 # Power protocol example
 # dotnet add package Snet.PQDIF -v <latest version>

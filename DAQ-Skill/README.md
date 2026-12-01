@@ -1,6 +1,6 @@
 # DAQ-Skill — 工业物联网数据采集技能
 
-**版本:** 1.0.1.12
+**版本:** 1.0.1.13
 **作者:** Shun  
 **许可证:** MIT  
 **框架:** .NET 10.0
@@ -54,7 +54,7 @@
 | `Snet.Omron` | 欧姆龙 Fins/CIP/HostLink/CMode | `OmronOperate` | 8 种 |
 | `Snet.OrientalMotor` | 东方马达 EIP 步进驱动器 | `OrientalMotorOperate` | 1 种 |
 | `Snet.Inovance` | 汇川 TCP/Serial/CIP/Easy/ComputerLink | `InovanceOperate` | 6 种 |
-| `Snet.Opc` | OPC UA Client/Server + DA Client/HTTP | `OpcUaClientOperate` / `OpcUaServiceOperate` / `OpcDaClientOperate` / `OpcDaHttpOperate` | 4 个类 |
+| `Snet.Opc` | OPC UA Client/Server + DA Client/HTTP | `OpcUaClientOperate` / `OpcUaServiceOperate` / `OpcDaClientOperate` / `OpcDaHttpClientOperate` / `OpcDaHttpServiceOperate` | 5 个类 |
 | `Snet.AllenBradley` | 罗克韦尔 CIP/PCCC/SLC/DF1 | `AllenBradleyOperate` | 6 种 |
 | `Snet.Delta` | 台达 TCP/Serial/ASCII | `DeltaOperate` | 5 种 |
 | `Snet.Keyence` | 基恩士 MC/Nano/KvOld | `KeyenceOperate` | 5 种 |
@@ -134,8 +134,8 @@ dotnet new console -n DaqDemo && cd DaqDemo
 # ⚠️ 必须指定版本号！到 nuget.org 查找最新版本：
 #   https://www.nuget.org/packages/Snet.Siemens
 #   https://www.nuget.org/packages/Snet.Mqtt
-dotnet add package Snet.Siemens -v 26.316.1
-dotnet add package Snet.Mqtt -v 26.316.1
+dotnet add package Snet.Siemens -v 26.335.1
+dotnet add package Snet.Mqtt -v 26.335.1
 
 # 电力协议示例
 # dotnet add package Snet.PQDIF -v <最新版本>

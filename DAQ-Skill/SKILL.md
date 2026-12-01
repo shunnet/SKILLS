@@ -1,7 +1,7 @@
 ---
 name: daq-skill
 description: 工业物联网数据采集通信库，基于 Snet 框架，支持 PLC/工控/电力（IEC61850/MMS、IEC101/103/104）/机器人 等 30+ 种工业协议的数据读取、写入、订阅、状态获取，以及 Kafka/MQTT/RabbitMQ/RocketMQ/NetMQ/Netty 消息中间件转发。协议族通过各自的 ProtocolType 等配置选择底层驱动。支持"一句话"完成采集+转发。
-version: 1.0.1.12
+version: 1.0.1.13
 metadata:
   hermes:
     tags: [daq, iot, plc, industrial-automation, modbus, siemens, opc-ua, iec61850, iec60870, mqtt, kafka]
@@ -83,7 +83,7 @@ operate.Off();
 
 源码 Core/Model/Log/Utility 当前目标为 `net10.0;net11.0`；Core 的 System.IO.Ports 与 Microsoft.Extensions.* 使用 `11.0.0`，宿主/插件必须版本兼容。版本安装基线只是 NuGet 查询结果，不代表本轮每条源码行为均已用发布包测试。
 
-安装基线 `26.316.1` 已于 2026-11-13 核对 NuGet；源码项目版本 `1.0.0.0` 与内部 `ProjectReference` 是构建配置，不用于安装命令。当前源码行为可能晚于发布包，生成代码时按实际安装包核验，不能把源码更新自动归入该包。
+安装基线 `26.335.1` 已于 2026-12-01 核对 NuGet；源码项目版本 `1.0.0.0` 与内部 `ProjectReference` 是构建配置，不用于安装命令。当前源码行为可能晚于发布包，生成代码时按实际安装包核验，不能把源码更新自动归入该包。
 
 所有 `dotnet add package` 命令**必须**带 `-v` 版本号，**禁止使用 `*` 通配符**（运行时会报版本冲突错误）。
 
@@ -96,8 +96,8 @@ operate.Off();
 
 ```bash
 # ✅ 正确：指定版本号
-dotnet add package Snet.Siemens -v 26.316.1
-dotnet add package Snet.Mqtt -v 26.316.1
+dotnet add package Snet.Siemens -v 26.335.1
+dotnet add package Snet.Mqtt -v 26.335.1
 
 # ❌ 错误：不带版本号（使用 * 通配符，运行时报错）
 dotnet add package Snet.Siemens
@@ -118,16 +118,16 @@ dotnet add package Snet.Mqtt
 
 ```bash
 # ✅ 正确：只引用驱动包 + MQ 包
-dotnet add package Snet.Siemens -v 26.316.1
-dotnet add package Snet.Mqtt -v 26.316.1
+dotnet add package Snet.Siemens -v 26.335.1
+dotnet add package Snet.Mqtt -v 26.335.1
 
 # ❌ 错误：多引用了传递依赖包
-dotnet add package Snet.Siemens -v 26.316.1
-dotnet add package Snet.Mqtt -v 26.316.1
-dotnet add package Snet.Core -v 26.316.1      # 不需要！
-dotnet add package Snet.Model -v 26.316.1     # 不需要！
-dotnet add package Snet.Log -v 26.316.1       # 不需要！
-dotnet add package Snet.Utility -v 26.316.1   # 不需要！
+dotnet add package Snet.Siemens -v 26.335.1
+dotnet add package Snet.Mqtt -v 26.335.1
+dotnet add package Snet.Core -v 26.335.1      # 不需要！
+dotnet add package Snet.Model -v 26.335.1     # 不需要！
+dotnet add package Snet.Log -v 26.335.1       # 不需要！
+dotnet add package Snet.Utility -v 26.335.1   # 不需要！
 ```
 
 ### using 语句 vs NuGet 引用
@@ -278,15 +278,15 @@ if (!read.Status || !unpacked.Status) Console.WriteLine("读取/解包有失败�
 - `protocolTypeKey` = `Basics.ProtocolType.ToString()`（如 `"SiemensS7Net_S1200"`、`"ModbusTcpNet"`、`"BeckhoffAdsNet"`、`"LSCpu"`、`"LSFastEnet"`）
 - 内置默认 **24 个注册族、23 个启用优化、59 条供应商名称映射**，三者不可混用。原有22族末尾新增 `Fuji_SPB`/`Fuji_CST`，保留旧枚举数值；`LSis_Cpu` 注册但 `SupportsAutoPack=false`，支持清单只返回实际注册且启用的族。
 - **LSis**：Cnet（位宽缩放与 U/I/Q 复合区；Bool 仅 `M100`/`M100.3` 形式，带点号 Word 仅限不带位宽的 U/I/Q 原生写法）和 FastEnet（仅显式 `B` 位宽 Word；W/D/L 单变量独立读只返回一个元素，降级）继续优化；Cpu 全部原 Address 同对象透传，命令无法安全推进起始地址，不能再构建 Bool 位流批。Cnet 分帧为254字节。
-- **Fuji 三模式**：SPH→Fuji、SPB→Fuji_SPB、CommandSettingType→Fuji_CST，不按地址猜模式。默认/模型上限分别210/105/210；SPB无点号 X/Y/M/L/TC/CC Bool为绝对位号（M100→批首M6位4），M100.8为字100位8；CST全部Bool透传，S/BD/W9分别按字节/双字/双字坐标。
+- **Fuji 三模式**：SPH→Fuji、SPB→Fuji_SPB、CommandSettingType→Fuji_CST，不按地址猜模式。默认/模型上限分别210/105/210；SPB所在字号≤9999，只有大写无点号 X/Y/M/L/TC/CC Bool 才按绝对位号组包，小写或混合大小写的此类点位交回单读（M100→批首M6位4），M100.8为字100位8；CST全部Bool透传，S/BD/W9分别按字节/双字/双字坐标。
 - **倍福 ADS**：M/I/Q 字节空间、点号 Bool 可优化；`ig=` 只允许原始字节内存组0x4020/0xF020/0xF030。`i=`句柄、`s=`符号、0xF005/0xF080等其他组、无点号Bool与点号Word透传。
-- **位流批布局**：`rel = 位号 − 对齐批首位号`，默认 byteOff=rel/8、BoolIndex=rel%8；FINS内存读命令 `01 01`，字响应大端偏移为 `(rel/8)^1`，字地址≤65535。LSis_Cpu不优化，Yaskawa不使用位流；FX Links/Yokogawa位批另限128字节，即使调用方上限更大也不跨首帧。
+- **位流批布局**：`rel = 位号 − 对齐批首位号`，默认 byteOff=rel/8、BoolIndex=rel%8；FINS内存读命令 `01 01`，字响应大端偏移为 `(rel/8)^1`，加区基址后的字号≤65535（CNT/IR/DR/AR或A分别预留32768/256/512/2816），显式EM库号≤0xAF，CF非Bool透传。LSis_Cpu不优化，Yaskawa不使用位流；FX Links/Yokogawa位批另限128字节，即使调用方上限更大也不跨首帧。
 - **三菱 Melsec 白名单**：仅驱动支持的 MC 设备代码参与组包；未知代码、缺少数字或带尾随垃圾的地址自动降级为单点透传。`MelsecA4CNet` / `MelsecA4CNetOverTcp` 复用 A3C 地址模型并映射到 `ProtocolFamily.Mitsubishi`。
 - **线圈/位区 Bool 降级**：Modbus FC1/2（含非 Bool 误配）、Yaskawa 全部 Bool 及数字点号地址、Fanuc/Vigor/XinJE 位区 Bool、Toyo 全部 Bool、Panasonic 非 16 对齐 Bool、Fins TIM/CNT 点号 Bool、Cimon全部Bool及D点号均保留为原点单读。Yaskawa 仅无点号 UInt16 字地址且 SFC3/4/9/10 可组，`mfc=N;`/`x=N;` 须位于数字前、各至多一次并以 `;` 结尾，取值为无前导零十进制（驱动把前导 0 视为八进制）或 `0x` 十六进制，否则透传；Modbus 寄存器 Bool 最小响应按 2 字节计。 Modbus显式FC3/4的Bool也须带点号，非Bool点号及不适用类型的format=透传。
 - **不支持组包的协议自动原样返回**：符号/标签访问以及不兼容地址模型，包括 `SiemensS7Plus` / `MelsecCipNet` / `OmronCipNet` / `KeyenceKvOld` / `KeyenceNanoSerial` / `PanasonicMcNet` / `AllenBradleyNet` 等；当前映射还移除 `SiemensFetchWriteNet` / `MelsecMcRNet` / `MelsecA1ENet` / `MelsecA1EAsciiNet` / `MelsecFxSerial` / `MelsecFxSerialOverTcp`，A3C/A4C 仍支持。 当前还整体透传 SiemensPPI/PPIOverTcp/MPI、Delta五种、Inovance非ComputerLink各模式、MegMeet三种；ComputerLink改用MitsubishiFx。
 - 新建组包批带 `List<BytesModel>`，Length是模型覆盖字节；全部降级点保留原对象、Length、扩展参数，不附加单点模型。数组均透传；文本Length按Driver单位（Siemens/Beckhoff/GE/Fuji_CST/LSis_Cnet/FastEnet按字节，Vigor C200+计数区文本×4，其余按字×2），Encoding只解码；零Length、AB文本、GE奇数Length文本透传。普通重叠规格用固定批首相对偏移，不累加前项宽度。模型上限不代表所有硬件已验证。
 - **解包 `isStringReverseByteWord`**（v26.235.2 起，4 个 `UnPacker`/`UnPackerAsync` 重载均有）：`String` 解包是否按 16 位字反转字节（每 2 字节一组交换，连接级配置——如欧姆龙 FINS 字符串按字反转字节读取）
-- **当前源码边界（安装包另按实际接口核验）：** Modbus只有点号Bool可批读，format=只支持32/64位数值；全局ABCD/CDAB与BADC/DCBA采用不同寄存器内位序，组包format须与真实连接相同。Siemens普通字节≤0x1FFFFF，T/C/AI/AQ点位全部单点透传（驱动多元素响应解析不可靠）；Fanuc/Panasonic/Yokogawa批首转大写（`aI100`/`lD44`/`Tn100`等混合大小写双字母代码会使整批失败）；MC/Keyence/Cimon/GE/Toyo/Vigor须符合实际线缆字段，不能只按Int32不溢出判断。
+- **当前源码边界（安装包另按实际接口核验）：** Modbus只有点号Bool可批读，format=只支持32/64位数值；全局ABCD/CDAB与BADC/DCBA采用不同寄存器内位序，组包format须与真实连接相同。Siemens普通字节≤0x1FFFFF，T/C/AI/AQ点位全部单点透传（驱动多元素响应解析不可靠）；Fanuc/Panasonic/Yokogawa批首转大写（`aI100`/`lD44`/`Tn100`等混合大小写双字母代码会使整批失败）；MC/Keyence/Cimon/GE/Toyo/Vigor须符合实际线缆字段，不能只按Int32不溢出判断。松下字批Length须落在批首剩余字号内（D/DT/LD/F到99999，其他支持区到9999）。Fatek仅D/R可到65535，其他区到9999。信捷字区按XC/XD映射后的UInt16边界判断。FX Links的站号、Toyo的程序号、Modbus FC20的文件/站号支持前导零八进制和0x十六进制；文件记录号为十进制。普通Modbus地址仅一个本体，format须唯一且在本体前，点号位后不可再跟修饰符。
 - **Vigor C32**：C200起每元素4字节，文本Length×4，普通字区×2；直传Driver元素数仍可能多读，不代表硬件验证。
 - 查询支持组包的协议清单：`PackerHandler.GetSupportAutoPackDeviceTypes()` / `CanAutoPack(typeName)`；`CanAutoPack` 要求实际注册且 `SupportsAutoPack = true`。去重按区/地址/类型/Length/EncodingType/DataFormat 的完整读取规格，地址名区分大小写（`d168` 与 `D168` 各得结果）；`BytesHandler` 结果键冲突先追加 `\u0001DataType`，再次冲突追加 `\u0001序号`，`AddressValue.AddressName` 不变。
 - `BytesHandler` 仅对 ByteArray+List<BytesModel> 按批解码；其余值返回原 AddressValue 同对象，状态由 Quality==Normal 决定。坏质量/非byte[]原值的批按每个模型返回Exception点，不把缓存字节重标正常。模型越界（含BoolIndex）保留错误点，Byte从切片索引0解码。
@@ -828,7 +828,7 @@ DataFormat.DCBA  // 完全反转
 | "英威腾" "Invt" | `InvtOperate` | `ModbusTcpNet` |
 | "英威腾" "Invt" "串口" | `InvtOperate` | `ModbusRtu` |
 | "倍福" "Beckhoff" "ADS" | `BeckhoffOperate` | `BeckhoffAdsNet` |
-| "倍福" "AdsRouter" "TwinCAT路由" "官方库" | `BeckhoffOperate` | `BeckhoffAdsNetWithAdsRouter`（v26.250 新增：使用官方 `Beckhoff.TwinCAT.Ads` 库 7.0.389，支持多通路；无 TwinCAT 的服务器需同时运行 TcpRouter 路由，否则 OnAsync 报 "Check for a running TwinCAT router instance!"） |
+| "倍福" "AdsRouter" "TwinCAT路由" "官方库" | `BeckhoffOperate` | `BeckhoffAdsNetWithAdsRouter`（v26.250 新增：使用官方 `Beckhoff.TwinCAT.Ads` 库 7.0.453，支持多通路；无 TwinCAT 的服务器需同时运行 TcpRouter 路由，否则 OnAsync 报 "Check for a running TwinCAT router instance!"） |
 | "通用电气" "GE" "SRTP" | `GEOperate` | `GeSRTPNet` |
 | "安川" "Yaskawa" "Memobus" | `YaskawaOperate` | `MemobusTcpNet` |
 | "安川" "Yaskawa" "Memobus" "UDP" | `YaskawaOperate` | `MemobusUdpNet` |
@@ -1085,14 +1085,16 @@ using (OpcDaClientOperate operate = await OpcDaClientOperate.InstanceAsync(new O
 }
 ```
 
-**OPC DA HTTP（通过 HTTP 转发 OPC DA 操作）：**
+**OPC DA HTTP 客户端与转发服务**
+
+使用 `Snet.Opc.da.http.client.OpcDaHttpClientOperate` 采集。在可访问 COM 的 Windows 主机用 `Snet.Opc.da.http.service.OpcDaHttpServiceOperate` 托管转发，默认监听 127.0.0.1:6688。服务提供 15 条 POST 接口，按 opcname 管理 DA 会话，断开保留组配置、重连恢复、删除连接或停机释放客户端。GetStatusAsync 查监听状态，ReqGetConnectStatusOfOPC 查 DA 会话。
 
 当前源码请求总时限 5 秒（含正文）且响应体限 8 MiB；调用方取消传播，超时/超限为失败结果。启动自动配置中途失败回滚；OffAsync 先停止/释放订阅再按实际连接状态发送一次远端断开。写入值按 InvariantCulture 转字符串。
 
 ```csharp
-using Snet.Opc.da.http;
+using Snet.Opc.da.http.client;
 
-using (OpcDaHttpOperate operate = await OpcDaHttpOperate.InstanceAsync(new OpcDaHttpData.Basics
+using (OpcDaHttpClientOperate operate = await OpcDaHttpClientOperate.InstanceAsync(new OpcDaHttpClientData.Basics
 {
     IpAddress = "192.168.0.1",          // 无 ServerUrl 属性
     Port = 8080,
@@ -1146,7 +1148,7 @@ await operate.OffAsync();
 > NuGet: `dotnet add package Snet.DB -v <最新版本>`
 > Operate: `DBOperate` | Config: `DBData.Basics`
 > 地址: SQL 查询语句 | DBType: SqlServer / MySql / Oracle / SQLite
-> HandlerType: Daq（采集，用 Dapper 2.1.89）/ Default（增删改查，用 **SqlSugarCore** NuGet 5.1.4.221——`using SqlSugar;`、`SqlSugar.DbType.*`；Snet.DB.sugar 内嵌源码已移除）
+> HandlerType: Daq（采集，用 Dapper 2.1.100）/ Default（增删改查，用 **SqlSugarCore** NuGet 5.1.4.222——`using SqlSugar;`、`SqlSugar.DbType.*`；Snet.DB.sugar 内嵌源码已移除）
 
 > **📌 v26.222.1 DB 采集修复：** `HandleInterval` 已改为 `virtual` 并被 DBData.Basics 覆写为默认 **10000ms（10 秒采集一次）**；查询结果转换改用 `ToNJson` 修复值解析异常。下方示例中的 `HandleInterval = 5000` 显式覆盖了默认值。
 
@@ -1281,7 +1283,7 @@ using (DBOperate operate = await DBOperate.InstanceAsync(new DBData.Basics
 
 ### 7.7 TEP 非标设备采集（Snet.TEP）
 
-> NuGet: `dotnet add package Snet.TEP -v 26.316.1`
+> NuGet: `dotnet add package Snet.TEP -v 26.335.1`
 > TEP = TCP 扩展插件，用于采集**非标准协议设备**（自定义 TCP 协议）
 > 主端使用 `Split('.', 3)` 解析 `DevName.DevID.PointName`，三段必须非空，但 `PointName`/从端 `Key` 可以继续包含点号；`ReadAsync` 也会通过 `AddressHandler` 处理并返回虚拟地址。Slave 底层 TCP 写入受 `Basics.Timeout` 限制。
 > 架构: Master（服务端，实现 IDaq）← TCP 私有协议 → Slave（客户端，设备端）
@@ -1626,7 +1628,7 @@ await operate.OnAsync();
 | 协议 | 驱动目录 | 说明 | 通信方式 |
 |------|---------|------|----------|
 | **Knx** | `Snet.Driver.Profinet.Knx` | KNXnet/IP 楼宇自动化协议（ISO/IEC 14543） | UDP |
-| **OpenProtocol** | `Snet.Driver.Profinet.OpenProtocol` | Atlas Copco 拧紧枪协议（MID 指令） | TCP (默认 4545) |
+| **OpenProtocol** | `Snet.Driver.Profinet.OpenProtocol` | `OpenProtocolNet.OnConnected` 提供连接计数与重连标志，可恢复订阅。`AlarmMessages` 提供报警订阅、退订和远程确认，逐次检查结果。详见[驱动诊断](https://docs.snet.cn/zh/core/driver-diagnostics) | TCP (默认 4545) |
 | **Sick ICR** | `Snet.Driver.Profinet.Sick` | SICK/海康/Keyence/Datalogic 条码扫描器 | TCP Server |
 | **Geniitek** | `Snet.Driver.Profinet.Geniitek` | 捷杰 VB31 无线振动传感器 | TCP (默认 3001) |
 | **IDCard** | `Snet.Driver.Profinet.IDCard` | SAM 身份证读卡器 | 串口/TCP |
@@ -2029,6 +2031,7 @@ DAQ → Netty:   "Snet.Netty.client.NettyClientOperate.{SN}"
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.13 | 2026-12-01 | Shunnet@13df76b, include_worktree=true。安装基线 26.335.1。同步 OPC DA HTTP 客户端与转发服务、组包边界及依赖版本。 工作树清单见 D:/codex/.docs-sync/2026-12-01-171433/repository-baseline.json。 |
 | 1.0.1.12 | 2026-11-13 | source_commit=cc44e76b4b97831fb35612b0161f88a7fbba763c；include_worktree=false（Shunnet开工干净）；安装基线26.316.1，net10.0/net11.0；订阅单轮读取/按名分片/有限停止、写入编码与InvariantCulture、公共模型Protobuf默认值；补齐OPC SDK2.0.2/证书默认值、CloseDaqOnStop与UnRegisterDaq归属；PQDIF14协议及IEC采集/工程/被动监视边界。证据见D:/codex/.docs-sync/2026-11-13-104256/下core-audit.md、iec-audit.md、opc-tep-cross-review.md。 |
 | 1.0.1.11 | 2026-11-02 | 同步Shunnet@0913137→0dc839b（include_worktree=true；7个packer工作树改动在审查期间被原样提交为0dc839b，其余35个脏文件见D:/codex/.docs-sync/2026-11-02-170605/repository-final.json）：OPC UA服务端RegisterDaqAsync托管IDaq（注册规则、`·` NodeId、读写/质量/生命周期）；Siemens T/C/AI/AQ全部透传，LSis Cnet Bool/FastEnet仅B位宽，Yaskawa修饰符严格语法，Fanuc/Panasonic/Yokogawa批首大写，点名区分大小写去重。安装基线仍26.301.1，未提交行为不归属发布包。 |
 | 1.0.1.10 | 2026-10-29 | 同步Shunnet@89038d2（include_worktree=true；10个packer脏文件清单见D:/codex/.docs-sync/2026-10-29-154823/repository-baseline.json）：安装基线26.301.1；Modbus全局位序/降级条件、线缆字段边界与Vigor C32；限定Driver传递依赖，倍福README计数2。未提交行为不自动归属于发布包。 |
