@@ -1,7 +1,7 @@
 ---
 name: wpfui-skill
 description: WPF 现代化界面开发技能，基于 Snet.Windows.Core 和 Snet.Windows.Controls 库，支持自定义窗口、MVVM 架构、深色/浅色主题切换、中英文多语言、PropertyGrid 属性编辑器、全部内置控件（Button/ComboBox/TextBox/LED/分页/代码编辑器/颜色选择器/文件选择器/内置表格/树形列表等 20+ 子控件）、拖拽控件、LED 指示灯、分页栏、系统托盘、消息对话框等完整 WPF 桌面应用开发能力。支持"一句话"生成完整 WPF 界面。
-version: 1.0.1.11
+version: 1.0.1.12
 metadata:
   hermes:
     tags: [wpf, desktop, mvvm, ui, theme, localization, property-grid, drag-drop, dotnet]
@@ -89,14 +89,14 @@ AI 先用大白话问用户：
 
 ### NuGet 安装
 
-安装基线 `26.335.1` 已于 2026-12-01 核对 NuGet；源码项目版本 `1.0.0.0` 与内部 `ProjectReference` 是构建配置，不用于安装命令。当前源码行为可能晚于发布包，生成代码时按实际安装包核验，不能把源码更新自动归入该包。
+安装基线 `26.338.1` 已于 2026-12-07 核对 NuGet；源码项目版本 `1.0.0.0` 与内部 `ProjectReference` 是构建配置，不用于安装命令。当前源码行为可能晚于发布包，生成代码时按实际安装包核验，不能把源码更新自动归入该包。
 
 ```bash
 # 核心库（必装）
-dotnet add package Snet.Windows.Core -v 26.335.1
+dotnet add package Snet.Windows.Core -v 26.338.1
 
 # 控件库（按需）
-dotnet add package Snet.Windows.Controls -v 26.335.1
+dotnet add package Snet.Windows.Controls -v 26.338.1
 ```
 
 当前工作树目标框架为 `net10.0-windows;net11.0-windows`，示例程序及测试为 net11；这是未提交源码配置，不用于断言旧安装基线包支持 net11。
@@ -580,6 +580,18 @@ editor.Text = "var x = 1;";
 <snet:PropertyControl BasicsData="{Binding SettingsObject}" />
 ```
 
+### 自定义分组与字段编辑器
+
+`PropertyControl` 的基础分组标题依次取 `SectionTitle`、`HeadText`、本地化“基础数据”（前一项为 null 才回退）。显式分类使用分类标题。`ConfigureEditors(Action<PropertyPanelEditors>)` 每次创建并应用新工厂，同时刷新属性行。用 `nameof(...)` 指定当前对象层级的 CLR 属性名。
+
+- `Nested(name, configure)` 生成内置 `PropertyControl` 子面板，标题跟随父属性的本地化显示名，子面板使用独立的字段配置。
+- `Template(name, resourceKey)` 用资源字典中的 `DataTemplate` 单向显示属性值，模板的数据上下文为属性值。
+- `Password(name)` 使用主题密码框编辑字符串，关闭明文显示。
+- `StringLines(name, height)` 逐行编辑 `List<string>` 或 `string[]`，回写时保留集合类型并移除首尾空白和空行。`ReadOnlyLines<T>(name, height, format)` 单向显示格式化的集合内容。多行编辑器为内置 `TextBoxEx`。
+- `AutoUpdateText` 默认关闭，启用后普通文本随输入更新数据源，嵌套面板继承父配置，子回调可覆盖。未注册编辑器的字段使用基础工厂。
+
+Debug 的 OPC DA HTTP 服务端属性面板以 `Nested` 编辑 HTTP 与 OPC DA 配置，使用只读行展示路由、逐行编辑允许的 Origin、遮蔽密码，并用资源模板单行显示服务名称。IEC 状态面板展示只读快照。用星号高度 Grid 行或 `MaxHeight` 限制面板高度，默认网格模板会在内容溢出时显示竖向滚动条，指针移开也会保留。
+
 ### 配置对象
 
 ```csharp
@@ -868,7 +880,7 @@ public class DeviceSettings
 <snet:LinkBlock Text="访问官网" NavigateUri="https://shunnet.top" />
 ```
 
-**PropertyGrid — 属性网格（独立使用版，不套窗口/滚动条）**
+**PropertyGrid — 属性网格（独立使用版，模板内置滚动）**
 
 ```xml
 <snet:PropertyGrid SelectedObject="{Binding SettingsObject}" ShowReadOnlyProperties="True" />
@@ -2848,6 +2860,7 @@ public class AddressModelCore : DaqPluginOperateModel.ReadModel, IAddressModel
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.12 | 2026-12-07 | WpfMUI@bff6782，include_worktree=false。安装基线 26.338.1。同步属性面板编辑器、分组、本地化和滚动。 |
 | 1.0.1.11 | 2026-12-01 | WpfMUI@56ed978, include_worktree=false。安装基线 26.335.1。核对 WPF 变更与安装示例。 工作树清单见 D:/codex/.docs-sync/2026-12-01-171433/repository-baseline.json。 |
 | 1.0.1.10 | 2026-11-13 | 同步 WpfMUI@b34f0bc（include_worktree=true，6项工作树文件见本轮外部状态）；新增窗口独立 DialogHost/对话框共用队列、持久化与线程边界、PropertyGrid/编辑器/托盘行为；强制 Snet.Windows.Controls 优先，缺能力才用 Wpf.Ui，禁止原生交互控件回退；参考 Debug@429cb40 / Daq@0a7d5c9。 |
 | 1.0.1.9 | 2026-10-29 | 同步WpfMUI@2131aa9（include_worktree=false）及Shunnet@89038d2（include_worktree=true，10个packer文件见本轮外部状态）：安装基线26.301.1，MaterialDesignThemes5.4.0、Management/Drawing10.0.14。 |

@@ -1,7 +1,7 @@
 ---
 name: daq-skill
 description: 工业物联网数据采集通信库，基于 Snet 框架，支持 PLC/工控/电力（IEC61850/MMS、IEC101/103/104）/机器人 等 30+ 种工业协议的数据读取、写入、订阅、状态获取，以及 Kafka/MQTT/RabbitMQ/RocketMQ/NetMQ/Netty 消息中间件转发。协议族通过各自的 ProtocolType 等配置选择底层驱动。支持"一句话"完成采集+转发。
-version: 1.0.1.13
+version: 1.0.1.14
 metadata:
   hermes:
     tags: [daq, iot, plc, industrial-automation, modbus, siemens, opc-ua, iec61850, iec60870, mqtt, kafka]
@@ -83,7 +83,7 @@ operate.Off();
 
 源码 Core/Model/Log/Utility 当前目标为 `net10.0;net11.0`；Core 的 System.IO.Ports 与 Microsoft.Extensions.* 使用 `11.0.0`，宿主/插件必须版本兼容。版本安装基线只是 NuGet 查询结果，不代表本轮每条源码行为均已用发布包测试。
 
-安装基线 `26.335.1` 已于 2026-12-01 核对 NuGet；源码项目版本 `1.0.0.0` 与内部 `ProjectReference` 是构建配置，不用于安装命令。当前源码行为可能晚于发布包，生成代码时按实际安装包核验，不能把源码更新自动归入该包。
+安装基线 `26.338.1` 已于 2026-12-07 核对 NuGet；源码项目版本 `1.0.0.0` 与内部 `ProjectReference` 是构建配置，不用于安装命令。当前源码行为可能晚于发布包，生成代码时按实际安装包核验，不能把源码更新自动归入该包。
 
 所有 `dotnet add package` 命令**必须**带 `-v` 版本号，**禁止使用 `*` 通配符**（运行时会报版本冲突错误）。
 
@@ -96,8 +96,8 @@ operate.Off();
 
 ```bash
 # ✅ 正确：指定版本号
-dotnet add package Snet.Siemens -v 26.335.1
-dotnet add package Snet.Mqtt -v 26.335.1
+dotnet add package Snet.Siemens -v 26.338.1
+dotnet add package Snet.Mqtt -v 26.338.1
 
 # ❌ 错误：不带版本号（使用 * 通配符，运行时报错）
 dotnet add package Snet.Siemens
@@ -118,16 +118,16 @@ dotnet add package Snet.Mqtt
 
 ```bash
 # ✅ 正确：只引用驱动包 + MQ 包
-dotnet add package Snet.Siemens -v 26.335.1
-dotnet add package Snet.Mqtt -v 26.335.1
+dotnet add package Snet.Siemens -v 26.338.1
+dotnet add package Snet.Mqtt -v 26.338.1
 
 # ❌ 错误：多引用了传递依赖包
-dotnet add package Snet.Siemens -v 26.335.1
-dotnet add package Snet.Mqtt -v 26.335.1
-dotnet add package Snet.Core -v 26.335.1      # 不需要！
-dotnet add package Snet.Model -v 26.335.1     # 不需要！
-dotnet add package Snet.Log -v 26.335.1       # 不需要！
-dotnet add package Snet.Utility -v 26.335.1   # 不需要！
+dotnet add package Snet.Siemens -v 26.338.1
+dotnet add package Snet.Mqtt -v 26.338.1
+dotnet add package Snet.Core -v 26.338.1      # 不需要！
+dotnet add package Snet.Model -v 26.338.1     # 不需要！
+dotnet add package Snet.Log -v 26.338.1       # 不需要！
+dotnet add package Snet.Utility -v 26.338.1   # 不需要！
 ```
 
 ### using 语句 vs NuGet 引用
@@ -1029,7 +1029,7 @@ var config = new OpcUaClientData.Basics
 };
 ```
 
-> **证书认证要点：** 当前客户端与服务端的Basics.AutoAcceptUntrustedCertificates默认true，可显式设false并配置对端应用证书信任；启用时启动记录警告。`SetAddAppCertToTrustedStore(false)`仍禁用自动加入应用证书；自动接受服务端证书不等于自动加入信任存储或禁用全部证书检查。`UserName`/`Password` 默认 `"snet"`/`"123456"`，部署时应替换。SDK 2.0.2 证书身份通过证书目录与 `UserIdentity.CreateAsync` 创建，不再使用旧版 X509 构造方式；应保持宿主/插件 SDK 一致。`IOu` 定义 7 个异步节点浏览方法；`OpcUaClientOperate` 仍有同名同步包装和 UA 类型化重载，不能把接口异步化误写成类同步 API 全部删除。读取项数不匹配失败；Bad/Uncertain 项保留 null 失败记录且整体 Status=false；写入 Variant 转换失败不发送空值；取消行为依入口而异，部分操作传播OperationCanceledException，订阅增删SDK阶段也可能转为失败OperateResult，须检查Status；失败回滚用未取消令牌。注入 SessionFactory 由调用方拥有，内置工厂由连接释放。
+> **证书认证要点：** 当前客户端与服务端的Basics.AutoAcceptUntrustedCertificates默认true，可显式设false并配置对端应用证书信任；启用时启动记录警告。`SetAddAppCertToTrustedStore(false)`仍禁用自动加入应用证书；自动接受服务端证书不等于自动加入信任存储或禁用全部证书检查。`UserName`/`Password` 默认 `"snet"`/`"123456"`，部署时应替换。SDK 2.0.3 证书身份通过证书目录与 `UserIdentity.CreateAsync` 创建，不再使用旧版 X509 构造方式；应保持宿主/插件 SDK 一致。`IOu` 定义 7 个异步节点浏览方法；`OpcUaClientOperate` 仍有同名同步包装和 UA 类型化重载，不能把接口异步化误写成类同步 API 全部删除。读取项数不匹配失败；Bad/Uncertain 项保留 null 失败记录且整体 Status=false；写入 Variant 转换失败不发送空值；取消行为依入口而异，部分操作传播OperationCanceledException，订阅增删SDK阶段也可能转为失败OperateResult，须检查Status；失败回滚用未取消令牌。注入 SessionFactory 由调用方拥有，内置工厂由连接释放。
 
 **OPC UA Server（提供 OPC UA 服务端）：**
 
@@ -1088,6 +1088,8 @@ using (OpcDaClientOperate operate = await OpcDaClientOperate.InstanceAsync(new O
 **OPC DA HTTP 客户端与转发服务**
 
 使用 `Snet.Opc.da.http.client.OpcDaHttpClientOperate` 采集。在可访问 COM 的 Windows 主机用 `Snet.Opc.da.http.service.OpcDaHttpServiceOperate` 托管转发，默认监听 127.0.0.1:6688。服务提供 15 条 POST 接口，按 opcname 管理 DA 会话，断开保留组配置、重连恢复、删除连接或停机释放客户端。GetStatusAsync 查监听状态，ReqGetConnectStatusOfOPC 查 DA 会话。
+
+配置用 `OpcDaHttpServiceData.Basics.HttpService`（监听参数）与 `OpcDa`（DA 参数）。改端口用 `new OpcDaHttpServiceData.Basics { HttpService = { Port = 17688 } }` 保留默认 POST 路由。`RequestCompleted` 返回 HTTP 完成快照，含被 HTTP 层拒绝的请求。分派后可读 `ResponseData` 中的 V2 业务响应，HTTP 200 仍需检查 `ret`。诊断回调保持简短，避免直接记录原始 URL/正文/响应对象。
 
 当前源码请求总时限 5 秒（含正文）且响应体限 8 MiB；调用方取消传播，超时/超限为失败结果。启动自动配置中途失败回滚；OffAsync 先停止/释放订阅再按实际连接状态发送一次远端断开。写入值按 InvariantCulture 转字符串。
 
@@ -1283,7 +1285,7 @@ using (DBOperate operate = await DBOperate.InstanceAsync(new DBData.Basics
 
 ### 7.7 TEP 非标设备采集（Snet.TEP）
 
-> NuGet: `dotnet add package Snet.TEP -v 26.335.1`
+> NuGet: `dotnet add package Snet.TEP -v 26.338.1`
 > TEP = TCP 扩展插件，用于采集**非标准协议设备**（自定义 TCP 协议）
 > 主端使用 `Split('.', 3)` 解析 `DevName.DevID.PointName`，三段必须非空，但 `PointName`/从端 `Key` 可以继续包含点号；`ReadAsync` 也会通过 `AddressHandler` 处理并返回虚拟地址。Slave 底层 TCP 写入受 `Basics.Timeout` 限制。
 > 架构: Master（服务端，实现 IDaq）← TCP 私有协议 → Slave（客户端，设备端）
@@ -1291,6 +1293,8 @@ using (DBOperate operate = await DBOperate.InstanceAsync(new DBData.Basics
 **TEP 协议流程：** 握手(0x30) → 身份认证(0x31) → 心跳(0x32) → 数据上传(0x34) / 数据写入(0x35)
 
 **包格式：** `{0x7B,0x5B,0x28,0x3C} + 方向 + 命令 + 长度 + 数据 + CRC + {0x3E,0x29,0x5D,0x7D}`
+
+主端首次订阅复制点位列表。取消订阅后，可用同一 `Address` 重新订阅或读取缓存。列表仍共享点位对象，轮询期间应将点位定义视为只读。
 
 #### 7.7.1 TEP Master（服务端 — 采集非标设备数据）
 
@@ -1447,6 +1451,8 @@ await clientOperate.OffAsync();
 ```
 
 ### 7.8 电力通讯规约 PQDIF（电表/电力采集）
+
+用 [Debug](https://github.com/shunnet/Debug) 验证界面接入时，打开工具菜单的 **[ PQDIF IEC 协议调试 ]**，选择 IEC 61850、101、103 或 104。61850 工作区可浏览或导入模型、管理 RCB/GOOSE、查看数据集、文件与日志。101/103 选择串口参数，104 选择 TCP 参数，通过状态页核对链路和缓存点表。切换协议后重连，再执行协议命令。SOE 筛选、导出和清空显示针对本地列表，设备数据与持久诊断日志按原生命周期处理。
 
 > NuGet: `dotnet add package Snet.PQDIF -v <最新版本>`
 > Operate: `PQDIFOperate` | Config: `PQDIFData.Basics`
@@ -2031,6 +2037,7 @@ DAQ → Netty:   "Snet.Netty.client.NettyClientOperate.{SN}"
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.14 | 2026-12-07 | Shunnet@44a3911，include_worktree=false。安装基线 26.338.1。补充 TEP 重订阅、OPC 诊断与 IEC 调试入口。 |
 | 1.0.1.13 | 2026-12-01 | Shunnet@13df76b, include_worktree=true。安装基线 26.335.1。同步 OPC DA HTTP 客户端与转发服务、组包边界及依赖版本。 工作树清单见 D:/codex/.docs-sync/2026-12-01-171433/repository-baseline.json。 |
 | 1.0.1.12 | 2026-11-13 | source_commit=cc44e76b4b97831fb35612b0161f88a7fbba763c；include_worktree=false（Shunnet开工干净）；安装基线26.316.1，net10.0/net11.0；订阅单轮读取/按名分片/有限停止、写入编码与InvariantCulture、公共模型Protobuf默认值；补齐OPC SDK2.0.2/证书默认值、CloseDaqOnStop与UnRegisterDaq归属；PQDIF14协议及IEC采集/工程/被动监视边界。证据见D:/codex/.docs-sync/2026-11-13-104256/下core-audit.md、iec-audit.md、opc-tep-cross-review.md。 |
 | 1.0.1.11 | 2026-11-02 | 同步Shunnet@0913137→0dc839b（include_worktree=true；7个packer工作树改动在审查期间被原样提交为0dc839b，其余35个脏文件见D:/codex/.docs-sync/2026-11-02-170605/repository-final.json）：OPC UA服务端RegisterDaqAsync托管IDaq（注册规则、`·` NodeId、读写/质量/生命周期）；Siemens T/C/AI/AQ全部透传，LSis Cnet Bool/FastEnet仅B位宽，Yaskawa修饰符严格语法，Fanuc/Panasonic/Yokogawa批首大写，点名区分大小写去重。安装基线仍26.301.1，未提交行为不归属发布包。 |
