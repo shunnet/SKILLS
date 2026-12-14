@@ -1,6 +1,6 @@
 # PluginDev-Skill — Snet Daq Plugin Development Contract (IDaq + IMq)
 
-**Version:** 1.0.2.11
+**Version:** 1.0.2.12
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10.0
@@ -13,12 +13,12 @@
 > **How data is wrapped and what methods return — a hard contract that must be followed.**
 
 **This skill covers two plugin types:**
-- **IDAq plugins** (SKILL.md chapters 1–7): data acquisition — extend `DaqAbstract<O,D>` and implement 8 abstract methods
-- **IMq plugins** (SKILL.md chapter 8): messaging middleware — extend `MqAbstract<O,D>` and implement 6 abstract methods
+- **IDAq plugins** (references/ §1–7): data acquisition — extend `DaqAbstract<O,D>` and implement 8 abstract methods
+- **IMq plugins** (references/mq-contract.md §8): messaging middleware — extend `MqAbstract<O,D>` and implement 6 abstract methods
 
 ## Interaction Flow
 
-> The user speaks in plain language; the AI asks questions one by one and generates code after confirmation.
+> Reuse known settings. Ask only about missing details that affect the requested behavior.
 
 **IDAq plugins (data acquisition):**
 
@@ -41,7 +41,7 @@
 | 3 | Produce or consume? | "Both" | → Produce / Consume |
 | 4 | Message format? | "JSON string" "Byte stream" | → Produce(string/byte[]) + ResponseType |
 
-**After information gathering, output a confirmation summary and generate code only after the user confirms.**
+**Proceed when the contract is clear.**
 
 ## Plugin Architecture
 
@@ -88,7 +88,7 @@ Your MqData class
 | **`ConsumeAsync(topic)`** | topic | `Task<OperateResult>` | Subscribe + push via `OnDataEventHandlerAsync` in **3-branch `Basics.ResponseType`** (Bytes/Content/ContentWithTopic) |
 | `UnConsumeAsync(topic)` | topic | `Task<OperateResult>` | **Idempotent cancel** (unsubscribed topic → failure); keep consumer while topics remain, destroy only when all are cancelled |
 
-> **📌 IMq Data class must declare `ResponseType`** (default `Content`) — drives the ConsumeAsync push format (see SKILL.md §8.4).
+> **📌 IMq Data class must declare `ResponseType`** (default `Content`) — drives the ConsumeAsync push format (see references/mq-contract.md §8.4).
 
 ## Event Model
 
@@ -137,7 +137,7 @@ Compress-Archive -Path ./publish/* -DestinationPath MyPlugin.zip
 # → Daq tool → Plugin settings → Upload ZIP
 ```
 
-> **MQ plugins also need configuration registration after deployment:** create `config/mq/{namespace}.{class name}.{SN}.Mq.Config.json` in the Daq tool's runtime directory (content = JSON of Basics); MqOperate loads it automatically (see SKILL.md §8.6).
+> **MQ plugins also need configuration registration after deployment:** create `config/mq/{namespace}.{class name}.{SN}.Mq.Config.json` in the Daq tool's runtime directory (content = JSON of Basics); MqOperate loads it automatically (see references/mq-contract.md §8.6).
 
 ## Reference Implementations
 

@@ -1,6 +1,6 @@
 # DAQ-Skill — 工业物联网数据采集技能
 
-**版本:** 1.0.1.14
+**版本:** 1.0.1.15
 **作者:** Shun  
 **许可证:** MIT  
 **框架:** .NET 10.0
@@ -23,7 +23,7 @@
 
 ## 交互流程
 
-> AI 先用大白话问用户，确认后再生成代码。用户说一句"帮我连PLC读点数据"，AI 一步步问清楚：
+> 优先复用现有信息，仅集中核对影响实际功能的缺失参数。
 
 | # | 问用户什么 | 用户会怎么回答 | AI 翻译成什么 |
 |---|-----------|---------------|--------------|
@@ -111,7 +111,7 @@
 2. 在 `AddressDetails.AddressMqParam` 中配置 `ISns`（指向 MQ 的 SN）、`Topic`、`ContentFormat`
 3. 启动订阅 → 数据自动转发
 
-> **⚠️ 自动转发前提（重要）：** 转发机制只识别 `config/mq/` 目录下 `{完整命名空间}.{类名}.{SN}.Mq.Config.json` 配置文件加载的 MQ 实例（`MqOperate.InstanceIoc` 注册表）。用户代码 `new` 创建的实例不注册，转发会报 "实例未找到"。配置文件内容 = MQ Basics 的 JSON 序列化（详见 SKILL.md §1.1 的 JSON 示例）。**替代方案：** 不用配置文件时，在订阅数据事件 `OnDataEventAsync` 中手动调用 `mqClient.ProduceAsync(topic, content)`。
+> **⚠️ 自动转发前提（重要）：** 转发机制只识别 `config/mq/` 目录下 `{完整命名空间}.{类名}.{SN}.Mq.Config.json` 配置文件加载的 MQ 实例（`MqOperate.InstanceIoc` 注册表）。用户代码 `new` 创建的实例不注册，转发会报 "实例未找到"。配置文件内容 = MQ Basics 的 JSON 序列化（详见 references/ §1.1 的 JSON 示例）。**替代方案：** 不用配置文件时，在订阅数据事件 `OnDataEventAsync` 中手动调用 `mqClient.ProduceAsync(topic, content)`。
 
 ## 关键注意事项
 
@@ -140,7 +140,7 @@ dotnet add package Snet.Mqtt -v 26.338.1
 # 电力协议示例
 # dotnet add package Snet.PQDIF -v <最新版本>
 
-# 编写代码 → 参考 SKILL.md 场景模板
+# 编写代码 → 参考 references/scenarios.md 场景模板
 dotnet run
 ```
 

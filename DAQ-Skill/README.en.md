@@ -1,6 +1,6 @@
 # DAQ-Skill — Industrial IoT Data Acquisition Skill
 
-**Version:** 1.0.1.14
+**Version:** 1.0.1.15
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10.0
@@ -23,7 +23,7 @@ A full-stack industrial IoT data acquisition library based on the [Snet](https:/
 
 ## Interaction Flow
 
-> The AI asks the user in plain language and generates code after confirmation. When the user says "help me connect to a PLC and read some data", the AI asks step by step:
+> Reuse known settings. Ask only about missing details that affect the requested behavior.
 
 | # | What the AI asks | How the user answers | What the AI maps it to |
 |---|-----------|---------------|--------------|
@@ -111,7 +111,7 @@ Read/subscribe to get data
 2. Configure `ISns` (pointing to the MQ's SN), `Topic`, and `ContentFormat` in `AddressDetails.AddressMqParam`
 3. Start the subscription → data is forwarded automatically
 
-> **⚠️ Automatic forwarding prerequisite (important):** the forwarding mechanism only recognizes MQ instances loaded from `{full namespace}.{class name}.{SN}.Mq.Config.json` files under `config/mq/` (the `MqOperate.InstanceIoc` registry). Instances created with `new` in user code are not registered, and forwarding fails with "instance not found". The config file content = JSON serialization of MQ Basics (see SKILL.md §1.1 for JSON examples). **Alternative:** without a config file, manually call `mqClient.ProduceAsync(topic, content)` inside the subscription data event `OnDataEventAsync`.
+> **⚠️ Automatic forwarding prerequisite (important):** the forwarding mechanism only recognizes MQ instances loaded from `{full namespace}.{class name}.{SN}.Mq.Config.json` files under `config/mq/` (the `MqOperate.InstanceIoc` registry). Instances created with `new` in user code are not registered, and forwarding fails with "instance not found". The config file content = JSON serialization of MQ Basics (see references/ §1.1 for JSON examples). **Alternative:** without a config file, manually call `mqClient.ProduceAsync(topic, content)` inside the subscription data event `OnDataEventAsync`.
 
 ## Key Notes
 
@@ -140,7 +140,7 @@ dotnet add package Snet.Mqtt -v 26.338.1
 # Power protocol example
 # dotnet add package Snet.PQDIF -v <latest version>
 
-# Write your code → see SKILL.md scenario templates
+# Write your code → see references/scenarios.md
 dotnet run
 ```
 

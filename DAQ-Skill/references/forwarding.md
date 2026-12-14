@@ -1,0 +1,45 @@
+## 3. AddressMq 转发配置详解
+
+### 3.1 AddressMq 属性
+
+```csharp
+public class AddressMq
+{
+    public string Topic { get; set; }           // MQTT/Kafka 主题（必填）
+    public string? ContentFormat { get; set; }   // 内容格式化模板（{0}=点位值）
+    public List<string>? ISns { get; set; }     // 目标 MQ 实例 SN 列表（null=广播所有）
+}
+```
+
+### 3.2 ISns 格式
+
+```
+"{完整命名空间}.{Operate类名}.{Basics.SN}"
+```
+
+| MQ 类型 | ISns 格式示例 |
+|---------|---------------|
+| MQTT Client | `"Snet.Mqtt.client.MqttClientOperate.my-mqtt-1"` |
+| Kafka | `"Snet.Kafka.KafkaOperate.my-kafka-1"` |
+| RabbitMQ | `"Snet.RabbitMQ.RabbitMQOperate.my-rabbit-1"` |
+| NetMQ | `"Snet.NetMQ.NetMQOperate.my-netmq-1"` |
+| Netty | `"Snet.Netty.client.NettyClientOperate.my-netty-1"` |
+
+### 3.3 ContentFormat 模板
+
+| 模板 | 输出示例 |
+|------|----------|
+| `{0}`（默认） | `123` |
+| `"值: {0}"` | `值: 123` |
+| `"DB1.0 = {0}"` | `DB1.0 = 123` |
+| `"{\"addr\":\"DB1.0\",\"val\":{0}}"` | `{"addr":"DB1.0","val":123}` |
+| `null` 或空 | 直接发送原始值的 ToString() |
+
+### 3.4 两种转发模式
+
+| 模式 | ISns 值 | 效果 |
+|------|---------|------|
+| 指定转发 | `["Snet.Mqtt...broker1"]` | 只发给指定MQ实例 |
+| 广播模式 | `null` 或 `[]` | 发给所有已打开的MQ实例 |
+
+---

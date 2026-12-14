@@ -1,6 +1,6 @@
 # PluginDev-Skill — Snet Daq 插件开发契约（IDaq + IMq）
 
-**版本:** 1.0.2.11
+**版本:** 1.0.2.12
 **作者:** Shun  
 **许可证:** MIT  
 **框架:** .NET 10.0
@@ -13,12 +13,12 @@
 > **数据怎么封装、方法返回什么 —— 硬性契约，必须遵守。**
 
 **本技能覆盖两类插件：**
-- **IDAq 插件**（SKILL.md 第 1-7 章）：数据采集，继承 `DaqAbstract<O,D>`，实现 8 个抽象方法
-- **IMq 插件**（SKILL.md 第 8 章）：消息中间件，继承 `MqAbstract<O,D>`，实现 6 个抽象方法
+- **IDAq 插件**（references/ §1–7）：数据采集，继承 `DaqAbstract<O,D>`，实现 8 个抽象方法
+- **IMq 插件**（references/mq-contract.md §8）：消息中间件，继承 `MqAbstract<O,D>`，实现 6 个抽象方法
 
 ## 交互流程
 
-> 用户说大白话就行，AI 一个一个问题问清楚，确认后再生成代码。
+> 优先复用现有信息，仅集中核对影响实际功能的缺失参数。
 
 **IDAq 插件（数据采集）：**
 
@@ -41,7 +41,7 @@
 | 3 | 生产还是消费？ | "都做" | → Produce / Consume |
 | 4 | 消息格式？ | "JSON字符串" "字节流" | → Produce(string/byte[]) + ResponseType |
 
-**信息收集完毕后，输出确认摘要给用户，确认后再生成代码。**
+**契约明确时直接实现。**
 
 ## 插件架构
 
@@ -88,7 +88,7 @@ IMq 插件：
 | **`ConsumeAsync(topic)`** | 主题 | `Task<OperateResult>` | 订阅 + **按 `Basics.ResponseType` 三分支**（Bytes/Content/ContentWithTopic）经 `OnDataEventHandlerAsync` 推送 |
 | `UnConsumeAsync(topic)` | 主题 | `Task<OperateResult>` | **幂等取消**（未订阅返回失败）；多主题时保留消费者，全部取消才销毁 |
 
-> **📌 IMq 数据类必配 `ResponseType` 字段**（默认 `Content`）——驱动 ConsumeAsync 的推送格式（详见 SKILL.md §8.4）。
+> **📌 IMq 数据类必配 `ResponseType` 字段**（默认 `Content`）——驱动 ConsumeAsync 的推送格式（详见 references/mq-contract.md §8.4）。
 
 ## 事件模型
 
@@ -137,7 +137,7 @@ Compress-Archive -Path ./publish/* -DestinationPath MyPlugin.zip
 # → Daq 工具 → 插件设置 → 上传 ZIP
 ```
 
-> **MQ 插件部署后还需配置注册：** 在 Daq 工具运行目录创建 `config/mq/{命名空间}.{类名}.{SN}.Mq.Config.json`（内容 = Basics 的 JSON），MqOperate 自动加载（详见 SKILL.md §8.6）。
+> **MQ 插件部署后还需配置注册：** 在 Daq 工具运行目录创建 `config/mq/{命名空间}.{类名}.{SN}.Mq.Config.json`（内容 = Basics 的 JSON），MqOperate 自动加载（详见 references/mq-contract.md §8.6）。
 
 ## 参考实现
 

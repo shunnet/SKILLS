@@ -1,6 +1,6 @@
 # MQ-Skill — Snet Messaging Middleware Skill
 
-**Version:** 1.0.1.10
+**Version:** 1.0.1.11
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10.0
@@ -32,7 +32,7 @@ A messaging middleware skill based on the [Snet](https://www.nuget.org/profiles/
 
 ## Interaction Flow
 
-> The AI asks the user in plain language and generates code after confirmation:
+> Reuse known settings. Ask only about missing details that affect the requested behavior.
 
 | # | What the AI asks | How the user answers | What the AI maps it to |
 |---|-----------|---------------|--------------|
@@ -55,11 +55,11 @@ await mq.OffAsync();                             // disconnect
 
 ## DAQ Integration
 
-`AddressMqParam` configuration + `config/mq/*.Mq.Config.json` registration → DAQ-acquired data is automatically forwarded to the middleware (see SKILL.md §7).
+`AddressMqParam` configuration + `config/mq/*.Mq.Config.json` registration → DAQ-acquired data is automatically forwarded to the middleware (see references/forwarding.md §7).
 
 ## Related Skills
 
 - [DAQ-Skill](../DAQ-Skill) — data acquisition + auto-forwarding
 - [PluginDev-Skill](../PluginDev-Skill) — develop custom IMq plugins (chapter 8)
 
-**📄 File:** `SKILL.md` (9 chapters: unified IMq interface / 6 middleware guides / DAQ-linked forwarding / troubleshooting)
+- Install the entire folder, including SKILL.md and references/.

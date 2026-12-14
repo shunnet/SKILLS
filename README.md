@@ -16,7 +16,7 @@
 
   <img src="https://img.shields.io/badge/.NET-10.0%2B-purple.svg"/>
   <img src="https://img.shields.io/badge/license-MIT-green"/>
-  <img src="https://img.shields.io/badge/version-1.0.2.11-blue"/>
+  <img src="https://img.shields.io/badge/version-1.0.2.12-blue"/>
   <img src="https://img.shields.io/badge/skills-4-orange"/>
   <img src="https://img.shields.io/github/stars/shunnet/SKILLS?style=social"/>
 
@@ -73,9 +73,9 @@
 
 ### 🗣️ 交互流程
 
-AI 先用大白话问用户（🏷️ 牌子型号、🔌 怎么连的、📍 IP多少、📊 读什么数据、📨 发到哪里），确认后再生成代码。
+优先采用现有项目配置，仅核对影响结果的缺失信息。
 
-**📄 文件：** `SKILL.md`（92KB，15章）
+**安装** 保留技能目录中的 SKILL.md 和 references/。
 
 
 
@@ -105,9 +105,9 @@ AI 先用大白话问用户（🏷️ 牌子型号、🔌 怎么连的、📍 IP
 
 ### 🗣️ 交互流程
 
-AI 先用大白话问用户（📨 用什么中间件、📍 Broker 地址、🔑 认证、📬 主题、📤 发还是收），确认后再生成代码。
+优先采用现有项目配置，仅核对影响结果的缺失信息。
 
-**📄 文件：** `SKILL.md`（9 章）
+**安装** 保留技能目录中的 SKILL.md 和 references/。
 
 
 
@@ -145,9 +145,9 @@ AI 先用大白话问用户（📨 用什么中间件、📍 Broker 地址、�
 
 ### 🗣️ 交互流程
 
-AI 先用大白话问用户（🏷️ 设备是什么、🔌 怎么连的、📋 协议规矩是什么、📊 数据长什么样），确认后再生成代码。
+优先采用现有项目配置，仅核对影响结果的缺失信息。
 
-**📄 文件：** `SKILL.md`（105KB，12章）
+**安装** 保留技能目录中的 SKILL.md 和 references/。
 
 
 
@@ -182,9 +182,9 @@ AI 先用大白话问用户（🏷️ 设备是什么、🔌 怎么连的、📋
 
 ### 🗣️ 交互流程
 
-AI 先用大白话问用户（🏷️ 窗口需求、🎨 主题偏好、🌍 语言需求、🎛️ 需要哪些控件、📊 数据绑定结构），确认后生成完整 XAML + C# 代码。
+优先采用现有项目配置，仅核对影响结果的缺失信息。
 
-**📄 文件：** `SKILL.md`（29章）
+**安装** 保留技能目录中的 SKILL.md 和 references/。
 
 
 

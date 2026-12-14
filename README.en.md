@@ -16,7 +16,7 @@
 
   <img src="https://img.shields.io/badge/.NET-10.0%2B-purple.svg"/>
   <img src="https://img.shields.io/badge/license-MIT-green"/>
-  <img src="https://img.shields.io/badge/version-1.0.2.11-blue"/>
+  <img src="https://img.shields.io/badge/version-1.0.2.12-blue"/>
   <img src="https://img.shields.io/badge/skills-4-orange"/>
   <img src="https://img.shields.io/github/stars/shunnet/SKILLS?style=social"/>
 
@@ -73,9 +73,9 @@ Help users use the Snet framework directly for data acquisition and forwarding, 
 
 ### 🗣️ Interaction Flow
 
-The AI asks the user in plain language (🏷️ brand & model, 🔌 how it connects, 📍 IP address, 📊 what data to read, 📨 where to send it), then generates code after confirmation.
+Use existing project settings and ask only for missing details that affect the result.
 
-**📄 File:** `SKILL.md` (92KB, 15 chapters) · [中文 README](README.md) | [English README](README.en.md)
+**Files** Install the full skill directory with SKILL.md and references/. · [中文 README](README.md) | [English README](README.en.md)
 
 
 
@@ -105,9 +105,9 @@ Help users use the Snet framework directly for message production and consumptio
 
 ### 🗣️ Interaction Flow
 
-The AI asks the user in plain language (📨 which middleware, 📍 broker address, 🔑 authentication, 📬 topic, 📤 send or receive), then generates code after confirmation.
+Use existing project settings and ask only for missing details that affect the result.
 
-**📄 File:** `SKILL.md` (9 chapters) · [中文 README](README.md) | [English README](README.en.md)
+**Files** Install the full skill directory with SKILL.md and references/. · [中文 README](README.md) | [English README](README.en.md)
 
 
 
@@ -145,9 +145,9 @@ Help users develop custom protocol plugins deployed to the [Snet.Iot.Daq](https:
 
 ### 🗣️ Interaction Flow
 
-The AI asks the user in plain language (🏷️ what the device is, 🔌 how it connects, 📋 what the protocol rules are, 📊 what the data looks like), then generates code after confirmation.
+Use existing project settings and ask only for missing details that affect the result.
 
-**📄 File:** `SKILL.md` (105KB, 12 chapters) · [中文 README](README.md) | [English README](README.en.md)
+**Files** Install the full skill directory with SKILL.md and references/. · [中文 README](README.md) | [English README](README.en.md)
 
 
 
@@ -182,9 +182,9 @@ Help users build modern desktop applications on the Snet WPF framework, covering
 
 ### 🗣️ Interaction Flow
 
-The AI asks the user in plain language (🏷️ window requirements, 🎨 theme preference, 🌍 language needs, 🎛️ which controls, 📊 data binding structure), then generates complete XAML + C# code.
+Use existing project settings and ask only for missing details that affect the result.
 
-**📄 File:** `SKILL.md` (29 chapters) · [中文 README](README.md) | [English README](README.en.md)
+**Files** Install the full skill directory with SKILL.md and references/. · [中文 README](README.md) | [English README](README.en.md)
 
 
 

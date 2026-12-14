@@ -1,6 +1,6 @@
 # WpfUI-Skill — Modern WPF UI Development Skill
 
-**Version:** 1.0.1.12
+**Version:** 1.0.1.13
 **Author:** Shun
 **License:** MIT
 
@@ -19,10 +19,10 @@ This skill requires `Snet.Windows.Controls` first, then `Wpf.Ui.Controls` only f
 - 🌍 Chinese/English multi-language (`LocExtension` / `BLoc` markup extensions, runtime hot-switch)
 - 🧩 MVVM architecture (`BindNotify` + `InjectionWpf` + `EventCommand`)
 - 🎛️ Built-in controls (full): ButtonControl / ComboBoxControl / TextBoxControl / LedGaugeControl / PageBarControl / TextEditorControl / PropertyControl / NotifyIcon / message dialogs
-- 🧰 property/wpf sub-controls (20+): ColorPicker / FilePicker / DirectoryPicker / RadioButtonList / SpinControl / FormattingTextBox / HeaderedEntrySlider / TextBoxEx / EditableTextBlock / CheckMark / EnumMenuItem / DockPanelSplitter / StackPanelEx / PopupBox / LinkBlock / PropertyGrid / DataGrid (embedded) / TreeListBox / ItemsBag / PropertyDialog / WizardDialog (see SKILL.md §6.2)
+- 🧰 property/wpf sub-controls (20+): ColorPicker / FilePicker / DirectoryPicker / RadioButtonList / SpinControl / FormattingTextBox / HeaderedEntrySlider / TextBoxEx / EditableTextBlock / CheckMark / EnumMenuItem / DockPanelSplitter / StackPanelEx / PopupBox / LinkBlock / PropertyGrid / DataGrid (embedded) / TreeListBox / ItemsBag / PropertyDialog / WizardDialog (see references/property-grid.md §6.2)
 - 🔧 PropertyGrid property editor (40+ annotations, ColorPicker/FilePicker/DataGrid)
 - 🖱️ Drag controls (8-direction resize + drag to move + animated creation)
-- 💬 Message dialogs (OK / OKCancel / Yes / YesNo — ⚠️ same name as System.Windows.MessageBox, use an alias; see SKILL.md §8)
+- 💬 Message dialogs (OK / OKCancel / Yes / YesNo — ⚠️ same name as System.Windows.MessageBox, use an alias; see references/drag-dialogs.md §8)
 - 🔔 System tray (NotifyIcon XAML element + Register/click events; TrayManager is internal and not accessible; runtime updates and Closed cleanup)
 
 ## 💬 Example Scenarios
@@ -34,8 +34,8 @@ This skill requires `Snet.Windows.Controls` first, then `Wpf.Ui.Controls` only f
 🗣️ "Build a multi-tab settings window that edits configuration with PropertyGrid"
 ```
 
-- 💬 `DialogHandler.ShowAsync` custom dialogs with per-window hosts and the shared message-box queue; see SKILL.md §8 for close/retemplate/cancellation semantics
+- 💬 `DialogHandler.ShowAsync` custom dialogs with per-window hosts and the shared message-box queue; see references/drag-dialogs.md §8 for close/retemplate/cancellation semantics
 
 ## 📄 Files
 
-- `SKILL.md` — main skill file (29 chapters, incl. §6.2 built-in sub-control overview)
+- Install the entire folder, including SKILL.md and references/.

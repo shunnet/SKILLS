@@ -1,6 +1,6 @@
 # MQ-Skill — Snet 消息中间件应用技能
 
-**版本:** 1.0.1.10
+**版本:** 1.0.1.11
 **作者:** Shun  
 **许可证:** MIT  
 **框架:** .NET 10.0
@@ -32,7 +32,7 @@
 
 ## 交互流程
 
-> AI 先用大白话问用户，确认后再生成代码：
+> 优先复用现有信息，仅集中核对影响实际功能的缺失参数。
 
 | # | 问用户什么 | 用户会怎么回答 | AI 翻译成什么 |
 |---|-----------|---------------|--------------|
@@ -55,11 +55,11 @@ await mq.OffAsync();                             // 断开
 
 ## 与 DAQ 联动
 
-`AddressMqParam` 配置 + `config/mq/*.Mq.Config.json` 配置文件注册实例 → DAQ 采集数据自动转发到中间件（详见 SKILL.md §7）。
+`AddressMqParam` 配置 + `config/mq/*.Mq.Config.json` 配置文件注册实例 → DAQ 采集数据自动转发到中间件（详见 references/forwarding.md §7）。
 
 ## 相关技能
 
 - [DAQ-Skill](../DAQ-Skill) — 数据采集 + 自动转发
 - [PluginDev-Skill](../PluginDev-Skill) — 开发自定义 IMq 插件（第 8 章）
 
-**📄 文件：** `SKILL.md`（9 章：统一 IMq 接口 / 6 种中间件详解 / DAQ 联动转发 / 故障排查）
+- 安装时保留完整目录，包含 SKILL.md 和 references/。

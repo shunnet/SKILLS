@@ -1,6 +1,6 @@
 # WpfUI-Skill — WPF 现代化界面开发技能
 
-**版本:** 1.0.1.12
+**版本:** 1.0.1.13
 **作者:** Shun
 **许可证:** MIT
 
@@ -19,10 +19,10 @@
 - 🌍 中英文多语言（`LocExtension` / `BLoc` 标记扩展，运行时热切换）
 - 🧩 MVVM 架构（`BindNotify` + `InjectionWpf` + `EventCommand`）
 - 🎛️ 内置控件（全）：ButtonControl / ComboBoxControl / TextBoxControl / LedGaugeControl / PageBarControl / TextEditorControl / PropertyControl / NotifyIcon / 消息对话框
-- 🧰 property/wpf 子控件（20+）：ColorPicker / FilePicker / DirectoryPicker / RadioButtonList / SpinControl / FormattingTextBox / HeaderedEntrySlider / TextBoxEx / EditableTextBlock / CheckMark / EnumMenuItem / DockPanelSplitter / StackPanelEx / PopupBox / LinkBlock / PropertyGrid / DataGrid（内置版）/ TreeListBox / ItemsBag / PropertyDialog / WizardDialog（见 SKILL.md §6.2）
+- 🧰 property/wpf 子控件（20+）：ColorPicker / FilePicker / DirectoryPicker / RadioButtonList / SpinControl / FormattingTextBox / HeaderedEntrySlider / TextBoxEx / EditableTextBlock / CheckMark / EnumMenuItem / DockPanelSplitter / StackPanelEx / PopupBox / LinkBlock / PropertyGrid / DataGrid（内置版）/ TreeListBox / ItemsBag / PropertyDialog / WizardDialog（见 references/property-grid.md §6.2）
 - 🔧 PropertyGrid 属性编辑器（40+ 注解，ColorPicker/FilePicker/DataGrid）
 - 🖱️ 拖拽控件（8 向缩放 + 拖拽移动 + 动画创建）
-- 💬 消息对话框（OK / OKCancel / Yes / YesNo，⚠️ 与 System.Windows.MessageBox 同名需用别名，见 SKILL.md §8）
+- 💬 消息对话框（OK / OKCancel / Yes / YesNo，⚠️ 与 System.Windows.MessageBox 同名需用别名，见 references/drag-dialogs.md §8）
 - 🔔 系统托盘（NotifyIcon XAML 元素 + Register/点击事件，TrayManager 为 internal 不可访问；运行时属性更新、Closed 释放）
 
 ## 💬 场景示例
@@ -34,8 +34,8 @@
 🗣️ "做一个多页签的设置窗口，用 PropertyGrid 编辑配置"
 ```
 
-- 💬 `DialogHandler.ShowAsync` 自定义对话框；窗口独立宿主，消息框共用队列，关闭/换模板与取消语义见 SKILL.md §8
+- 💬 `DialogHandler.ShowAsync` 自定义对话框；窗口独立宿主，消息框共用队列，关闭/换模板与取消语义见 references/drag-dialogs.md §8
 
 ## 📄 文件
 
-- `SKILL.md` — 主技能文件（29 章，含 §6.2 内置子控件全览）
+- 安装时保留完整目录，包含 SKILL.md 和 references/。

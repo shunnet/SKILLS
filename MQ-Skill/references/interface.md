@@ -1,0 +1,60 @@
+## 一句话生成消息代码
+
+本技能支持用户用一句自然语言描述需求，自动生成完整可编译运行的代码：
+
+> "通过MQTT连接到 127.0.0.1:1883，topic为factory/line1，接收温度数据并打印" 或 "把采集的数据通过Kafka发送到集群 192.168.0.1:9092"
+
+→ 自动生成包含：项目创建 + NuGet安装 + 中间件配置 + 生产/消费 + 日志 + 错误处理的完整代码
+
+---
+
+## ⚡ 统一 IMq 接口（所有中间件共享）
+
+Snet 的 6 种消息中间件（MQTT/Kafka/RabbitMQ/RocketMQ/NetMQ/Netty）全部实现统一 **`IMq`** 接口（Snet.Model/interface/IMq.cs），上层代码无需区分具体中间件：
+
+```csharp
+public interface IMq : IOn, IOff, IProducer, IConsumer, IStatus,
+    IEvent, IArgs, IInstance, ILog, ILanguage, IClone, IDisposable, IAsyncDisposable { }
+```
+
+### 统一 API 对照表
+
+| 操作 | 同步 | 异步 | 说明 |
+|------|------|------|------|
+| 连接 | `mq.On()` | `await mq.OnAsync()` | 连接 Broker |
+| 断开 | `mq.Off()` | `await mq.OffAsync()` | 断开连接 |
+| 状态 | `mq.GetStatus()` | `await mq.GetStatusAsync()` | 连接状态 |
+| 生产(字符串) | `mq.Produce(topic, content)` | `await mq.ProduceAsync(topic, content)` | 发布字符串消息 |
+| 生产(字节) | `mq.Produce(topic, bytes)` | `await mq.ProduceAsync(topic, bytes)` | 发布字节消息 |
+| 消费 | `mq.Consume(topic)` | `await mq.ConsumeAsync(topic)` | 订阅主题 |
+| 取消消费 | `mq.UnConsume(topic)` | `await mq.UnConsumeAsync(topic)` | 取消订阅 |
+| 获取参数 | `mq.GetBasicsArgs()` | `await mq.GetBasicsArgsAsync()` | 获取当前 Basics 配置 |
+| 更新参数 | `mq.UpdateArgs(config)` | `await mq.UpdateArgsAsync(config)` | 运行期替换单例参数（原子换键，失败回滚） |
+| 克隆实例 | `mq.CloneThis()` | `await mq.CloneThisAsync()` | 克隆新实例（不入单例池，独立连接） |
+
+> **✅ 已知缺陷已修复（26.250 起）：** ① `UpdateArgsAsync` 成功路径此前错误返回 `Status=false`（`EndOperateAsync(false, "参数修改成功")`），现 CoreUnify.cs:882 返回 **`Status=true`**；② 基类同步 `Off(bool hardClose)` 此前不透传 `hardClose`，现 MqAbstract.cs:34 已改为 `OffAsync(hardClose)`——**旧缺陷的规避写法（按 `GetDetails` 消息判断成功、强制关闭用 `OffAsync(true)`）不再必要**，按 `Status` 判断即可。
+
+### 消费数据接收（统一事件）
+
+所有中间件消费到的消息统一经 **`OnDataEventAsync`** 事件推送，`EventDataResult.ResultData` 的类型由 `ResponseType` 配置决定：
+
+```csharp
+mq.OnDataEventAsync += async (sender, e) =>
+{
+    if (!e.Status) return;
+    // ResponseType.Content（默认）→ string
+    // ResponseType.Bytes → byte[]
+    // ResponseType.ContentWithTopic → ResponseModel(Topic, Content)
+    Console.WriteLine($"收到: {e.GetSource<string>()}");
+    await Task.CompletedTask;
+};
+await mq.ConsumeAsync("my/topic");
+```
+
+| ResponseType | ResultData 类型 | 适用 |
+|-------------|----------------|------|
+| `Content`（默认） | `string` | 文本消息 |
+| `Bytes` | `byte[]` | 二进制消息 |
+| `ContentWithTopic` | `ResponseModel(Topic, Content)` | 需要携带主题 |
+
+---
