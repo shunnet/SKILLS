@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.12 | 2026-12-15 | source_commit=Shunnet@5a00e73、Daq@d08ddac、WpfMUI@c17621f，include_worktree=true（Shunnet 的 Snet/Snet.Opc/Snet.Opc.csproj、Snet/Snet.DB/Snet.DB.csproj）。安装基线 26.342.1。区分 Daq 项目转发标识与框架的 AddressMq 配置。 |
 | 1.0.1.11 | 2026-12-14 | source_commit=SKILLS@72f603b813, include_worktree=false。按场景拆分参考资料，精简提问并补充验收边界。 |
 | 1.0.1.10 | 2026-12-07 | Shunnet@44a3911，include_worktree=false。安装基线 26.338.1。刷新包安装命令。 |
 | 1.0.1.9 | 2026-12-01 | Shunnet@13df76b, include_worktree=true。安装基线 26.335.1。同步 RabbitMQ.Client 7.3.0。 工作树清单见 D:/codex/.docs-sync/2026-12-01-171433/repository-baseline.json。 |

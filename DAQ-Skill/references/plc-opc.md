@@ -82,7 +82,7 @@ var config = new OpcUaClientData.Basics
 };
 ```
 
-> **证书认证要点：** 当前客户端与服务端的Basics.AutoAcceptUntrustedCertificates默认true，可显式设false并配置对端应用证书信任；启用时启动记录警告。`SetAddAppCertToTrustedStore(false)`仍禁用自动加入应用证书；自动接受服务端证书不等于自动加入信任存储或禁用全部证书检查。`UserName`/`Password` 默认 `"snet"`/`"123456"`，部署时应替换。SDK 2.0.3 证书身份通过证书目录与 `UserIdentity.CreateAsync` 创建，不再使用旧版 X509 构造方式；应保持宿主/插件 SDK 一致。`IOu` 定义 7 个异步节点浏览方法；`OpcUaClientOperate` 仍有同名同步包装和 UA 类型化重载，不能把接口异步化误写成类同步 API 全部删除。读取项数不匹配失败；Bad/Uncertain 项保留 null 失败记录且整体 Status=false；写入 Variant 转换失败不发送空值；取消行为依入口而异，部分操作传播OperationCanceledException，订阅增删SDK阶段也可能转为失败OperateResult，须检查Status；失败回滚用未取消令牌。注入 SessionFactory 由调用方拥有，内置工厂由连接释放。
+> **证书认证要点：** 当前客户端与服务端的Basics.AutoAcceptUntrustedCertificates默认true，可显式设false并配置对端应用证书信任；启用时启动记录警告。`SetAddAppCertToTrustedStore(false)`仍禁用自动加入应用证书；自动接受服务端证书不等于自动加入信任存储或禁用全部证书检查。`UserName`/`Password` 默认 `"snet"`/`"123456"`，部署时应替换。SDK 2.0.4 证书身份通过证书目录与 `UserIdentity.CreateAsync` 创建，不再使用旧版 X509 构造方式；应保持宿主/插件 SDK 一致。`IOu` 定义 7 个异步节点浏览方法；`OpcUaClientOperate` 仍有同名同步包装和 UA 类型化重载，不能把接口异步化误写成类同步 API 全部删除。读取项数不匹配失败；Bad/Uncertain 项保留 null 失败记录且整体 Status=false；写入 Variant 转换失败不发送空值；取消行为依入口而异，部分操作传播OperationCanceledException，订阅增删SDK阶段也可能转为失败OperateResult，须检查Status；失败回滚用未取消令牌。注入 SessionFactory 由调用方拥有，内置工厂由连接释放。
 
 **OPC UA Server（提供 OPC UA 服务端）：**
 
@@ -119,7 +119,9 @@ var info = reg.GetSource<OpcUaDaqRegistration>();  // DeviceSN / ProtocolName / 
 await operate.OnAsync();  // 点位 NodeId = {AddressSpaceName}·{SN}·{协议}·{AddressName}
 ```
 
-> **桥接要点：** 同服务 SN 唯一，同一 IDaq 对象只能被一个服务接管；仅启用点位，AddressName 非空且区分大小写唯一、Length>0、类型受支持（None/Date/Time 拒绝），不得传入已组包批；失败不接管对象。组包仅在 ProtocolType 存在且 DataFormat 可按名称识别（无 DataFormat 时仅 Siemens*）时执行，只影响采集。UA 写入只接受 Value 属性和精确类型/长度，等待设备 WriteAsync 回执（失败不伪成功、不重发），写后回读刷新；maxAge 过期的读取先读设备。质量：Normal→Good、None→BadWaitingForInitialData、DataTypeError→BadTypeMismatch、ParseError→BadDecodingError、ParseUnknown→Uncertain；离线 BadNotConnected 并每 5 秒重检。CloseDaqOnStop默认true：OffAsync取消设备订阅并关闭、但保留注册，Dispose最终释放设备。设false时Off只停桥接并保留注册，Dispose不取消设备订阅、不关闭或释放设备。UnRegisterDaq(IDaq) / UnRegisterDaqAsync(IDaq, token)使用同一个对象注销，移除在线目录/点位与跨服务归属，不取消订阅、不关/释放设备；之后可用新点位重新注册。详细边界见[OPC UA服务端](https://docs.snet.cn/zh/opc/opc-ua-server)。服务端 NodeId 分隔符由 `.` 改为 `·`（`Data.NodeSeparator`），旧 NodeId 需重新浏览；服务端 ReadAsync/WriteAsync 的键是完整 NodeId 字符串。
+要按项目分层，可改用 `RegisterDaqAsync(plc, address, folderPath, usePacker: true)`。路径从项目到设备逐段提供，不能为空或含空白段。不同对象可在不同路径使用同一 SN。`FolderPath` 返回只读快照，`FolderName` 取末段。不可把设备当成其他设备的父目录。目录和点名中的 `%`、`·` 在显式 NodeId 中分别转义成 `%25`、`%C2%B7`。注销只清理空的项目目录。
+
+> **桥接要点：** 默认注册按 SN 去重，显式路径注册按路径去重，同一 IDaq 对象只能被一个服务接管；仅启用点位，AddressName 非空且区分大小写唯一、Length>0、类型受支持（None/Date/Time 拒绝），不得传入已组包批；失败不接管对象。组包仅在 ProtocolType 存在且 DataFormat 可按名称识别（无 DataFormat 时仅 Siemens*）时执行，只影响采集。UA 写入只接受 Value 属性和精确类型/长度，等待设备 WriteAsync 回执（失败不伪成功、不重发），写后回读刷新；maxAge 过期的读取先读设备。质量：Normal→Good、None→BadWaitingForInitialData、DataTypeError→BadTypeMismatch、ParseError→BadDecodingError、ParseUnknown→Uncertain；离线 BadNotConnected 并每 5 秒重检。CloseDaqOnStop默认true：OffAsync取消设备订阅并关闭、但保留注册，Dispose最终释放设备。设false时Off只停桥接并保留注册，Dispose不取消设备订阅、不关闭或释放设备。UnRegisterDaq(IDaq) / UnRegisterDaqAsync(IDaq, token)使用同一个对象注销，移除在线目录/点位与跨服务归属，不取消订阅、不关/释放设备；之后可用新点位重新注册。详细边界见[OPC UA服务端](https://docs.snet.cn/zh/opc/opc-ua-server)。服务端 NodeId 分隔符由 `.` 改为 `·`（`Data.NodeSeparator`），旧 NodeId 需重新浏览；服务端 ReadAsync/WriteAsync 的键是完整 NodeId 字符串。
 
 **OPC DA Client（COM/DCOM，传统 OPC DA 服务器）：**
 

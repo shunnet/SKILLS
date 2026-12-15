@@ -1,6 +1,6 @@
 ## 6. RocketMQ — Apache RocketMQ 5.x 消息队列
 
-> NuGet: `dotnet add package Snet.RocketMQ -v 26.338.1`
+> NuGet: `dotnet add package Snet.RocketMQ -v 26.342.1`
 > Operate: `RocketMQOperate`（继承 MqAbstract）| Config: `RocketMQData.Basics`
 > 底层依赖 RocketMQ.Client 5.2.1（Apache RocketMQ 5.x .NET 客户端，**经 gRPC 协议连接 Proxy**）
 

@@ -1,7 +1,7 @@
 ---
 name: mq-skill
 description: 使用 Snet 现有 IMq 实现生产、消费、订阅及 DAQ 转发，适用于 MQTT、Kafka、RabbitMQ、NetMQ、Netty 和 RocketMQ。
-version: 1.0.1.11
+version: 1.0.1.12
 metadata:
   hermes:
     tags: [mq, middleware, mqtt, kafka, rabbitmq, rocketmq, netmq, netty, iot, dotnet, message-queue]

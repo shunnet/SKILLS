@@ -30,14 +30,14 @@
 
 ### NuGet 安装
 
-安装基线 `26.338.1` 已于 2026-12-07 核对 NuGet；源码项目版本 `1.0.0.0` 与内部 `ProjectReference` 是构建配置，不用于安装命令。当前源码行为可能晚于发布包，生成代码时按实际安装包核验，不能把源码更新自动归入该包。
+安装基线 `26.342.1` 已于 2026-12-14 核对 NuGet；源码项目版本 `1.0.0.0` 与内部 `ProjectReference` 是构建配置，不用于安装命令。当前源码行为可能晚于发布包，生成代码时按实际安装包核验，不能把源码更新自动归入该包。
 
 ```bash
 # 核心库（必装）
-dotnet add package Snet.Windows.Core -v 26.338.1
+dotnet add package Snet.Windows.Core -v 26.342.1
 
 # 控件库（按需）
-dotnet add package Snet.Windows.Controls -v 26.338.1
+dotnet add package Snet.Windows.Controls -v 26.342.1
 ```
 
 当前工作树目标框架为 `net10.0-windows;net11.0-windows`，示例程序及测试为 net11；这是未提交源码配置，不用于断言旧安装基线包支持 net11。
@@ -51,8 +51,8 @@ Snet.Windows.Controls
   │     ├── WPF-UI (>= 4.3.0)
   │     ├── CommunityToolkit.Mvvm (>= 8.4.2)
   │     ├── Microsoft.Xaml.Behaviors.Wpf（EventCommand/Interaction.Triggers 依赖）
-  │     ├── System.Management (11.0.0)
-  │     ├── System.Drawing.Common (11.0.0)
+  │     ├── System.Management (11.0.1)
+  │     ├── System.Drawing.Common (11.0.1)
   │     └── Snet.Core (ProjectReference)
   └── (v26.222.1 起 AvalonEdit 依赖已移除——代码编辑器源码已内嵌，见"编辑控件"章节)
 ```

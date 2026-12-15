@@ -1,6 +1,6 @@
 ## 2. Kafka — 分布式高吞吐消息队列
 
-> NuGet: `dotnet add package Snet.Kafka -v 26.338.1`（Confluent.Kafka `2.16.0`）
+> NuGet: `dotnet add package Snet.Kafka -v 26.342.1`（Confluent.Kafka `2.16.0`）
 > Operate: `KafkaOperate`（继承 MqAbstract）| Config: `KafkaData.Basics`
 > **注意：Kafka 用 `BootstrapServers`（非 IpAddress+Port）**
 

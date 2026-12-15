@@ -135,3 +135,5 @@ using (DBOperate operate = await DBOperate.InstanceAsync(new DBData.Basics
 | `MySql` | `"Server=IP;Port=3306;Database=DBName;User=root;Password=pwd;"` |
 | `Oracle` | `"Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=IP)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=ORCL)));User Id=user;Password=pwd;"` |
 | `SQLite` | `"Data Source=/path/to/database.db"` |
+
+当前源码增加 Npgsql 和 Oscar.Data.SqlClient 等依赖，`DBData.DBType` 仍只支持 SqlServer、MySql、Oracle、SQLite。不要生成不存在的枚举成员。

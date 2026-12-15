@@ -1,7 +1,7 @@
 ---
 name: wpfui-skill
 description: 在 Snet WPF 项目中创建、修改或审查窗口、控件、MVVM、主题和多语言界面，遵循 Snet.Windows.Controls 与 Wpf.Ui 的控件选择规则。
-version: 1.0.1.13
+version: 1.0.1.14
 metadata:
   hermes:
     tags: [wpf, desktop, mvvm, ui, theme, localization, property-grid, drag-drop, dotnet]

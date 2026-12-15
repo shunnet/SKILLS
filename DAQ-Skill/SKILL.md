@@ -1,7 +1,7 @@
 ---
 name: daq-skill
 description: 使用 Snet 现有 IDaq 驱动实现设备连接、地址配置、读写、订阅和采集转发。新增驱动用 plugindev-skill。
-version: 1.0.1.15
+version: 1.0.1.16
 metadata:
   hermes:
     tags: [daq, iot, plc, industrial-automation, modbus, siemens, opc-ua, iec61850, iec60870, mqtt, kafka]

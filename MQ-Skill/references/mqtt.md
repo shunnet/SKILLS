@@ -1,6 +1,6 @@
 ## 1. MQTT — 最常用的轻量消息协议
 
-> NuGet: `dotnet add package Snet.Mqtt -v 26.338.1`
+> NuGet: `dotnet add package Snet.Mqtt -v 26.342.1`
 > 三种操作类：`MqttClientOperate`（连接外部 Broker，继承 MqAbstract）/ `MqttServiceOperate`（内置 Broker）/ `MqttWebSocketServiceOperate`（浏览器 WebSocket）
 
 ### 1.1 MQTT Client（连接外部 Broker）

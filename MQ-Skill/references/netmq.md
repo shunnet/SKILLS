@@ -1,6 +1,6 @@
 ## 4. NetMQ — ZeroMQ 无 Broker 模式
 
-> NuGet: `dotnet add package Snet.NetMQ -v 26.338.1`
+> NuGet: `dotnet add package Snet.NetMQ -v 26.342.1`
 > Operate: `NetMQOperate`（继承 MqAbstract）| Config: `NetMQData.Basics`
 > **注意：NetMQ 用 `Address`（ZMQ 地址格式）+ `UModel`（PubModel/SubModel）**
 

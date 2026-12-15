@@ -4,9 +4,9 @@
 
 ### 版本号：必须指定
 
-源码 Core/Model/Log/Utility 当前目标为 `net10.0;net11.0`；Core 的 System.IO.Ports 与 Microsoft.Extensions.* 使用 `11.0.0`，宿主/插件必须版本兼容。版本安装基线只是 NuGet 查询结果，不代表本轮每条源码行为均已用发布包测试。
+源码 Core/Model/Log/Utility 当前目标为 `net10.0;net11.0`；Core 的 System.IO.Ports 与 Microsoft.Extensions.* 使用 `11.0.1`，宿主/插件必须版本兼容。版本安装基线只是 NuGet 查询结果，不代表本轮每条源码行为均已用发布包测试。
 
-安装基线 `26.338.1` 已于 2026-12-07 核对 NuGet；源码项目版本 `1.0.0.0` 与内部 `ProjectReference` 是构建配置，不用于安装命令。当前源码行为可能晚于发布包，生成代码时按实际安装包核验，不能把源码更新自动归入该包。
+安装基线 `26.342.1` 已于 2026-12-14 核对 NuGet；源码项目版本 `1.0.0.0` 与内部 `ProjectReference` 是构建配置，不用于安装命令。当前源码行为可能晚于发布包，生成代码时按实际安装包核验，不能把源码更新自动归入该包。
 
 所有 `dotnet add package` 命令**必须**带 `-v` 版本号，**禁止使用 `*` 通配符**（运行时会报版本冲突错误）。
 
@@ -19,8 +19,8 @@
 
 ```bash
 # ✅ 正确：指定版本号
-dotnet add package Snet.Siemens -v 26.338.1
-dotnet add package Snet.Mqtt -v 26.338.1
+dotnet add package Snet.Siemens -v 26.342.1
+dotnet add package Snet.Mqtt -v 26.342.1
 
 # ❌ 错误：不带版本号（使用 * 通配符，运行时报错）
 dotnet add package Snet.Siemens
@@ -41,16 +41,16 @@ dotnet add package Snet.Mqtt
 
 ```bash
 # ✅ 正确：只引用驱动包 + MQ 包
-dotnet add package Snet.Siemens -v 26.338.1
-dotnet add package Snet.Mqtt -v 26.338.1
+dotnet add package Snet.Siemens -v 26.342.1
+dotnet add package Snet.Mqtt -v 26.342.1
 
 # ❌ 错误：多引用了传递依赖包
-dotnet add package Snet.Siemens -v 26.338.1
-dotnet add package Snet.Mqtt -v 26.338.1
-dotnet add package Snet.Core -v 26.338.1      # 不需要！
-dotnet add package Snet.Model -v 26.338.1     # 不需要！
-dotnet add package Snet.Log -v 26.338.1       # 不需要！
-dotnet add package Snet.Utility -v 26.338.1   # 不需要！
+dotnet add package Snet.Siemens -v 26.342.1
+dotnet add package Snet.Mqtt -v 26.342.1
+dotnet add package Snet.Core -v 26.342.1      # 不需要！
+dotnet add package Snet.Model -v 26.342.1     # 不需要！
+dotnet add package Snet.Log -v 26.342.1       # 不需要！
+dotnet add package Snet.Utility -v 26.342.1   # 不需要！
 ```
 
 ### using 语句 vs NuGet 引用

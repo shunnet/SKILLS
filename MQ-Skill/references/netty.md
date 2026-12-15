@@ -1,6 +1,6 @@
 ## 5. Netty — 高性能 TCP 框架
 
-> NuGet: `dotnet add package Snet.Netty -v 26.338.1`
+> NuGet: `dotnet add package Snet.Netty -v 26.342.1`
 > 两种操作类：`NettyClientOperate`（客户端，继承 MqAbstract）/ `NettyServiceOperate`（服务端）
 > **注意：Netty 支持 SSL 加密（SslFilePath/SslFilePassword）**
 

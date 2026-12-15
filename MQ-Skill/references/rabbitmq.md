@@ -1,6 +1,6 @@
 ## 3. RabbitMQ — AMQP 协议
 
-> NuGet: `dotnet add package Snet.RabbitMQ -v 26.338.1`（RabbitMQ.Client 7.3.0）
+> NuGet: `dotnet add package Snet.RabbitMQ -v 26.342.1`（RabbitMQ.Client 7.3.0）
 > Operate: `RabbitMQOperate`（继承 MqAbstract）| Config: `RabbitMQData.Basics`
 > **注意：RabbitMQ 有 `ExChangeName`（交换机名称）+ `Publish/Consume` 用 `Type` 参数指定交换机类型（direct/topic/fanout/headers）**
 

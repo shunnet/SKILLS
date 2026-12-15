@@ -206,3 +206,7 @@ PluginHandlerCore.PluginOperate.InitPlugin(
 ```
 
 ---
+
+### Daq 配置保存
+
+WPF 与 Web 通过 `ProjectHandlerCore.RefreshBindings` 按 GUID 刷新所有引用和显示名。变更项目路径、采集或转发参数时检查运行实例、打开的页签与持久化结果。遇到旧副本保存冲突先重新加载。仅更新插件目录时无需重建项目树。详见 [Daq 采集与转发](https://docs.snet.cn/wpf/daq)。

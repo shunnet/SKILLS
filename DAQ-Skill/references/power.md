@@ -105,3 +105,5 @@ await meter.OffAsync(); await mq.OffAsync();
 ```
 
 > **地址格式说明：** DLT645 使用 4 字节数据标识（DI0-DI3），格式为 `DDDDDDDD`（8 位十六进制）。例如 `02010100` = A相电压。DLT698 使用 OAD（对象属性描述符）字符串格式。
+
+电表配置先选协议。`Crc16CheckEnable` 对应 DTSU6606，`CheckDataId` 对应 DLT645，`InstrumentType` 对应 CJT188。DLT698 用 `StationStr`、`UseSecurityResquest` 和 `CA`。详见[电表参数与地址格式](https://docs.snet.cn/pqdif/meter-addresses)。
