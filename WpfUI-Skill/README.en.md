@@ -1,6 +1,6 @@
 # WpfUI-Skill — Modern WPF UI Development Skill
 
-**Version:** 1.0.1.14
+**Version:** 1.0.1.15
 **Author:** Shun
 **License:** MIT
 

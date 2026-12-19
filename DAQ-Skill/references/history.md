@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.17 | 2026-12-19 | source_commit=Shunnet@fd195b3、Redis@de85dbe、Daq@011c79f、WpfMUI@c17621f，include_worktree=false。补充图谱状态和恢复判定，安装基线 26.351.1。 |
 | 1.0.1.16 | 2026-12-15 | source_commit=Shunnet@5a00e73、Daq@d08ddac、WpfMUI@c17621f，include_worktree=true（Shunnet 的 Snet/Snet.Opc/Snet.Opc.csproj、Snet/Snet.DB/Snet.DB.csproj）。安装基线 26.342.1。补充路径注册、组包边界、仪表配置与保存后换绑。 |
 | 1.0.1.15 | 2026-12-14 | source_commit=SKILLS@72f603b813, include_worktree=false。按场景拆分参考资料，精简提问并补充验收边界。 |
 | 1.0.1.14 | 2026-12-07 | Shunnet@44a3911，include_worktree=false。安装基线 26.338.1。补充 TEP 重订阅、OPC 诊断与 IEC 调试入口。 |

@@ -58,3 +58,7 @@ await mq.ConsumeAsync("my/topic");
 | `ContentWithTopic` | `ResponseModel(Topic, Content)` | 需要携带主题 |
 
 ---
+
+## Redis 源码传输
+
+Snet.Redis 26.351.1 无 Streams 接口。当前源码 RedisOperate 实现 IMq，TransportMode 默认 PubSub。原生 Publish 和 Subscribe 仍走频道。Streams 要求 Redis 6.2+，使用稳定 SN，消费组内共享任务。在回调内用 GetStreamMessageId 取得业务 ID，持久化幂等结果后调用 Acknowledge。ProduceStreamAsync 重试沿用同主题、同 ID 和相同字节。本机待发落盘也可返回成功，不能据此判定消费完成。详见 [消费组与恢复](https://docs.snet.cn/redis/streams)。

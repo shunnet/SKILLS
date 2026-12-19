@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.15 | 2026-12-19 | source_commit=Shunnet@fd195b3、Redis@de85dbe、Daq@011c79f、WpfMUI@c17621f，include_worktree=false。同步双框架安装版本和通信图谱用法，安装基线 26.351.1。 |
 | 1.0.1.14 | 2026-12-15 | source_commit=Shunnet@5a00e73、Daq@d08ddac、WpfMUI@c17621f，include_worktree=true（Shunnet 的 Snet/Snet.Opc/Snet.Opc.csproj、Snet/Snet.DB/Snet.DB.csproj）。安装基线 26.342.1。更新依赖和 Daq 运行配置同步说明。 |
 | 1.0.1.13 | 2026-12-14 | source_commit=SKILLS@72f603b813, include_worktree=false。按场景拆分参考资料，精简提问并补充验收边界。 |
 | 1.0.1.12 | 2026-12-07 | WpfMUI@bff6782，include_worktree=false。安装基线 26.338.1。同步属性面板编辑器、分组、本地化和滚动。 |
