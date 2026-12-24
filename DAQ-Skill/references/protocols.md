@@ -80,7 +80,7 @@
 | "英威腾" "Invt" | `InvtOperate` | `ModbusTcpNet` |
 | "英威腾" "Invt" "串口" | `InvtOperate` | `ModbusRtu` |
 | "倍福" "Beckhoff" "ADS" | `BeckhoffOperate` | `BeckhoffAdsNet` |
-| "倍福" "AdsRouter" "TwinCAT路由" "官方库" | `BeckhoffOperate` | `BeckhoffAdsNetWithAdsRouter`（v26.250 新增：使用官方 `Beckhoff.TwinCAT.Ads` 库 7.0.453，支持多通路；无 TwinCAT 的服务器需同时运行 TcpRouter 路由，否则 OnAsync 报 "Check for a running TwinCAT router instance!"） |
+| "倍福" "AdsRouter" "TwinCAT路由" "官方库" | `BeckhoffOperate` | `BeckhoffAdsNetWithAdsRouter`（v26.250 新增：使用官方 `Beckhoff.TwinCAT.Ads` 库 8.0.123，支持多通路；无 TwinCAT 的服务器需同时运行 TcpRouter 路由，否则 OnAsync 报 "Check for a running TwinCAT router instance!"） |
 | "通用电气" "GE" "SRTP" | `GEOperate` | `GeSRTPNet` |
 | "安川" "Yaskawa" "Memobus" | `YaskawaOperate` | `MemobusTcpNet` |
 | "安川" "Yaskawa" "Memobus" "UDP" | `YaskawaOperate` | `MemobusUdpNet` |

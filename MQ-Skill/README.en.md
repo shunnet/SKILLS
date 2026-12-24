@@ -1,6 +1,6 @@
 # MQ-Skill — Snet Messaging Middleware Skill
 
-**Version:** 1.0.1.13
+**Version:** 1.0.1.14
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10.0
@@ -15,7 +15,7 @@ This skill generates complete code from natural-language requirements:
 
 → Automatically generates complete runnable code including: project creation + NuGet installation + middleware configuration + produce/consume + logging
 
-**Core:** all 6 middleware (MQTT/Kafka/RabbitMQ/RocketMQ/NetMQ/Netty) implement the unified `IMq` interface — `Produce`/`Consume`/`OnDataEventAsync` usage is identical, and switching middleware requires no business-logic changes.
+**Client API**　All seven client adapters support production and consumption via `IMq`. Check topics, routing and acknowledgements when switching.
 
 ## Introduction
 
@@ -27,6 +27,7 @@ A messaging middleware skill based on the [Snet](https://www.nuget.org/profiles/
 | **Kafka** | `KafkaOperate` | High throughput, SASL auth, `BootstrapServers` connection |
 | **RabbitMQ** | `RabbitMQOperate` | AMQP protocol, 4 exchange types (direct/topic/fanout/headers) |
 | **RocketMQ** | `RocketMQOperate` | Apache RocketMQ 5.x, gRPC to Proxy, ACL/SSL |
+| **Redis** | `RedisOperate` | Pub/Sub broadcasts and Streams groups with acknowledgement and replay |
 | **NetMQ** | `NetMQOperate` | ZeroMQ Pub/Sub, brokerless; latency depends on workload |
 | **Netty** | `NettyClientOperate` / `NettyServiceOperate` | DotNetty high-performance TCP, SSL support |
 

@@ -1,6 +1,6 @@
 # MQ-Skill — Snet 消息中间件应用技能
 
-**版本:** 1.0.1.13
+**版本:** 1.0.1.14
 **作者:** Shun  
 **许可证:** MIT  
 **框架:** .NET 10.0
@@ -15,7 +15,7 @@
 
 → 自动生成包含：项目创建 + NuGet安装 + 中间件配置 + 生产/消费 + 日志的完整可运行代码
 
-**核心：** 6 种中间件（MQTT/Kafka/RabbitMQ/RocketMQ/NetMQ/Netty）全部实现统一 `IMq` 接口，`Produce`/`Consume`/`OnDataEventAsync` 用法一致，切换中间件无需改业务逻辑。
+**客户端接口**　7 种中间件的客户端均可使用 `IMq` 生产与消费。切换时核对主题、路由和确认策略。
 
 ## 简介
 
@@ -27,6 +27,7 @@
 | **Kafka** | `KafkaOperate` | 高吞吐，SASL 认证，`BootstrapServers` 连接 |
 | **RabbitMQ** | `RabbitMQOperate` | AMQP 协议，4 种 Exchange（direct/topic/fanout/headers） |
 | **RocketMQ** | `RocketMQOperate` | Apache RocketMQ 5.x，gRPC 连 Proxy，ACL/SSL |
+| **Redis** | `RedisOperate` | Pub/Sub 广播和 Streams 消费组，显式确认与补发 |
 | **NetMQ** | `NetMQOperate` | ZeroMQ Pub/Sub，无 Broker；延迟依负载而定 |
 | **Netty** | `NettyClientOperate` / `NettyServiceOperate` | DotNetty 高性能 TCP，SSL 支持 |
 

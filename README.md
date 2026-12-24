@@ -16,7 +16,7 @@
 
   <img src="https://img.shields.io/badge/.NET-10.0%2B-purple.svg"/>
   <img src="https://img.shields.io/badge/license-MIT-green"/>
-  <img src="https://img.shields.io/badge/version-1.0.2.14-blue"/>
+  <img src="https://img.shields.io/badge/version-1.0.2.15-blue"/>
   <img src="https://img.shields.io/badge/skills-4-orange"/>
   <img src="https://img.shields.io/github/stars/shunnet/SKILLS?style=social"/>
 
@@ -85,11 +85,11 @@
 
 ### 🎯 用途
 
-帮助用户直接使用 Snet 框架完成消息生产与消费，覆盖 6 种主流消息中间件。
+帮助用户直接使用 Snet 框架完成消息生产与消费，覆盖 7 种主流消息中间件。
 
 ### ✨ 能力
 
-- 📨 **6 种消息中间件** — MQTT（Client/Broker/WebSocket）、Kafka、RabbitMQ、RocketMQ、NetMQ、Netty
+- 📨 **7 种消息中间件** — MQTT（Client/Broker/WebSocket）、Kafka、RabbitMQ、RocketMQ、NetMQ、Netty、Redis
 - 🔗 **统一 IMq 接口** — Produce/Consume/OnDataEventAsync 用法一致，切换中间件不改业务逻辑
 - 🔄 **与 DAQ 联动** — `AddressMqParam` 配置 + `config/mq/` 注册，采集数据自动转发
 - 🛠️ **故障排查** — 端口/认证/ResponseType/实例注册等常见问题速查
@@ -200,7 +200,7 @@
                         ↓
 ┌─ 📡 MQ-Skill ────────────────────────────────────────┐
 │  使用现成消息中间件（MQTT / Kafka / RabbitMQ /        │
-│   RocketMQ / NetMQ / Netty）→ 生产/消费 → 统一 IMq    │
+│   RocketMQ / NetMQ / Netty / Redis）→ 生产/消费 → 统一 IMq    │
 └───────────────────────┬───────────────────────────────┘
                         │
                         │ ⬇️ 如果现成协议/中间件不满足需求...

@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.14 | 2026-12-24 | source_commit=Shunnet@39e423a、Redis@b261076、Daq@00399d1、Debug@0cb2a18、WpfMUI@c17621f，include_worktree=false。Redis IMq 已发布，补充消费确认与重投限制，安装基线 26.357.1。 |
 | 1.0.1.13 | 2026-12-19 | source_commit=Shunnet@fd195b3、Redis@de85dbe、Daq@011c79f、WpfMUI@c17621f，include_worktree=false。区分 Redis 源码 IMq 与已发布包，更新 RabbitMQ.Client，安装基线 26.351.1。 |
 | 1.0.1.12 | 2026-12-15 | source_commit=Shunnet@5a00e73、Daq@d08ddac、WpfMUI@c17621f，include_worktree=true（Shunnet 的 Snet/Snet.Opc/Snet.Opc.csproj、Snet/Snet.DB/Snet.DB.csproj）。安装基线 26.342.1。区分 Daq 项目转发标识与框架的 AddressMq 配置。 |
 | 1.0.1.11 | 2026-12-14 | source_commit=SKILLS@72f603b813, include_worktree=false。按场景拆分参考资料，精简提问并补充验收边界。 |

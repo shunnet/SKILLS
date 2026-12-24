@@ -10,7 +10,7 @@
 
 ## ⚡ 统一 IMq 接口（所有中间件共享）
 
-Snet 的 6 种消息中间件（MQTT/Kafka/RabbitMQ/RocketMQ/NetMQ/Netty）全部实现统一 **`IMq`** 接口（Snet.Model/interface/IMq.cs），上层代码无需区分具体中间件：
+Snet 的 7 种消息中间件（MQTT/Kafka/RabbitMQ/RocketMQ/NetMQ/Netty/Redis）全部实现统一 **`IMq`** 接口（Snet.Model/interface/IMq.cs），切换时须核对路由、回执和消费确认：
 
 ```csharp
 public interface IMq : IOn, IOff, IProducer, IConsumer, IStatus,
@@ -59,6 +59,6 @@ await mq.ConsumeAsync("my/topic");
 
 ---
 
-## Redis 源码传输
+## Redis 消息传输
 
-Snet.Redis 26.351.1 无 Streams 接口。当前源码 RedisOperate 实现 IMq，TransportMode 默认 PubSub。原生 Publish 和 Subscribe 仍走频道。Streams 要求 Redis 6.2+，使用稳定 SN，消费组内共享任务。在回调内用 GetStreamMessageId 取得业务 ID，持久化幂等结果后调用 Acknowledge。ProduceStreamAsync 重试沿用同主题、同 ID 和相同字节。本机待发落盘也可返回成功，不能据此判定消费完成。详见 [消费组与恢复](https://docs.snet.cn/redis/streams)。
+Snet.Redis 26.357.1 的 RedisOperate 实现 IMq，TransportMode 默认 PubSub。原生 Publish 和 Subscribe 仍走频道。Streams 要求 Redis 6.2+，使用稳定 SN，消费组内共享任务。在回调内用 GetStreamMessageId 取得业务 ID，持久化幂等结果后调用 Acknowledge。ProduceStreamAsync 重试沿用同主题、同 ID 和相同字节。本机待发落盘也可返回成功，不能据此判定消费完成。详见 [消费组与恢复](https://docs.snet.cn/redis/streams)。

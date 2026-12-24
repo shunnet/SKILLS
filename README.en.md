@@ -16,7 +16,7 @@
 
   <img src="https://img.shields.io/badge/.NET-10.0%2B-purple.svg"/>
   <img src="https://img.shields.io/badge/license-MIT-green"/>
-  <img src="https://img.shields.io/badge/version-1.0.2.14-blue"/>
+  <img src="https://img.shields.io/badge/version-1.0.2.15-blue"/>
   <img src="https://img.shields.io/badge/skills-4-orange"/>
   <img src="https://img.shields.io/github/stars/shunnet/SKILLS?style=social"/>
 
@@ -85,11 +85,11 @@ Use existing project settings and ask only for missing details that affect the r
 
 ### 🎯 Purpose
 
-Help users use the Snet framework directly for message production and consumption, covering 6 mainstream message middleware.
+Help users use the Snet framework directly for message production and consumption, covering 7 mainstream message middleware.
 
 ### ✨ Capabilities
 
-- 📨 **6 message middleware** — MQTT (Client/Broker/WebSocket), Kafka, RabbitMQ, RocketMQ, NetMQ, Netty
+- 📨 **7 message middleware** — MQTT (Client/Broker/WebSocket), Kafka, RabbitMQ, RocketMQ, NetMQ, Netty, Redis
 - 🔗 **Unified IMq interface** — Produce/Consume/OnDataEventAsync with identical usage; switch middleware without changing business logic
 - 🔄 **DAQ integration** — `AddressMqParam` configuration + `config/mq/` registration, automatic forwarding of acquired data
 - 🛠️ **Troubleshooting** — quick reference for ports/auth/ResponseType/instance registration issues
@@ -201,7 +201,7 @@ Use existing project settings and ask only for missing details that affect the r
                         ↓
 ┌─ 📡 MQ-Skill ────────────────────────────────────────┐
 │  Use ready-made middleware (MQTT / Kafka / RabbitMQ /│
-│  RocketMQ / NetMQ / Netty) → produce/consume →       │
+│  RocketMQ / NetMQ / Netty / Redis) → produce/consume →       │
 │  unified IMq interface                               │
 └───────────────────────┬───────────────────────────────┘
                         │

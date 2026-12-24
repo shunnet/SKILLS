@@ -1,6 +1,6 @@
 # PluginDev-Skill — Snet Daq Plugin Development Contract (IDaq + IMq)
 
-**Version:** 1.0.2.14
+**Version:** 1.0.2.15
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10.0
@@ -143,9 +143,9 @@ Compress-Archive -Path ./publish/* -DestinationPath MyPlugin.zip
 
 **IDAq plugins:** `Snet.Siemens` `Snet.Modbus` `Snet.Mitsubishi` `Snet.Omron` `Snet.Opc` `Snet.AllenBradley` `Snet.DB` `Snet.Sim` `Snet.Freedom` `Snet.TEP` `Snet.PQDIF`
 
-**IMq plugins:** `Snet.Mqtt` `Snet.Kafka` `Snet.RabbitMQ` `Snet.RocketMQ` `Snet.NetMQ` `Snet.Netty`
+**IMq plugins:** `Snet.Mqtt` `Snet.Kafka` `Snet.RabbitMQ` `Snet.RocketMQ` `Snet.NetMQ` `Snet.Netty` `Snet.Redis`
 
-> **📌 On versions:** all `dotnet add package` commands **must** pin `-v` with a version (verified NuGet installation baseline: 26.351.1).
+> **📌 On versions:** all `dotnet add package` commands **must** pin `-v` with a version (verified NuGet installation baseline: 26.357.1).
 > Get the latest version at `https://www.nuget.org/packages/<package-name>`, for example:
 > - `https://www.nuget.org/packages/Snet.DB`
 > - `https://www.nuget.org/packages/Snet.TEP`
