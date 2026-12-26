@@ -1,6 +1,6 @@
 # DAQ-Skill — Industrial IoT Data Acquisition Skill
 
-**Version:** 1.0.1.18
+**Version:** 1.0.1.19
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10.0

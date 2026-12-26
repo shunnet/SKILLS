@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.19 | 2026-12-26 | source_commit=Shunnet@86a181d，include_worktree=false。补充分帧、批首重名和 Router 文本处理，校正 Modbus 与安川地址。安装基线仍为 26.357.1。 |
 | 1.0.1.18 | 2026-12-24 | source_commit=Shunnet@39e423a、Redis@b261076、Daq@00399d1、Debug@0cb2a18、WpfMUI@c17621f，include_worktree=false。更新 ADS 依赖和通信图谱速率归属，安装基线 26.357.1。 |
 | 1.0.1.17 | 2026-12-19 | source_commit=Shunnet@fd195b3、Redis@de85dbe、Daq@011c79f、WpfMUI@c17621f，include_worktree=false。补充图谱状态和恢复判定，安装基线 26.351.1。 |
 | 1.0.1.16 | 2026-12-15 | source_commit=Shunnet@5a00e73、Daq@d08ddac、WpfMUI@c17621f，include_worktree=true（Shunnet 的 Snet/Snet.Opc/Snet.Opc.csproj、Snet/Snet.DB/Snet.DB.csproj）。安装基线 26.342.1。补充路径注册、组包边界、仪表配置与保存后换绑。 |

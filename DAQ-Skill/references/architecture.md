@@ -65,7 +65,14 @@ XxxData.Basics.ProtocolType → switch-case → 自动实例化对应底层驱�
 
 ### 1.3 地址自动组包（PackerAsync / UnPackerAsync）
 
-**IDaq 内置 IPacker 契约**（v26.222.1 起所有采集协议可用）：把分散的批量地址自动合并为最小批次读取（N 次往返 → 约 1 次），读回后一键拆包还原。
+**IDaq 内置 IPacker 契约**（v26.222.1 起所有采集协议可用）：合并兼容点位，读回后按原地址解包。一个 `ReadAsync` 可以发送多个请求，同一批也可能分帧。解包返回失败时检查消息和仍可用的结果，逐点判断 `Quality`。
+
+**当前源码晚于 NuGet `26.357.1`**。生成组包代码时按以下顺序检查。
+
+- 协议键与连接配置一致。Beckhoff Router 使用 `BeckhoffAdsNetWithAdsRouter`，保留 `Char` 和 `String` 的原生读取。`LSFastEnet` 用 `MB100` 等字节地址，不能照搬 Cnet 的字地址。
+- 先换算物理偏移，再按驱动检查整段范围、后续帧起点或首帧位流容量。不要只按 `maxByteLength` 判断。例如信捷 `HD24447` 映射到 65535，`HD24448` 已超界。透传仅保留原点，无法保证设备接受。
+- 批首改名会与其他请求重名时，组包器还原受影响的批次。原始点表若有同名且须独立读取的点，拆成不同读取调用。详见[分帧与批首重名](https://docs.snet.cn/core/packer)。
+
 
 ```csharp
 // 组包 → 读取 → 解包（三步）
@@ -89,7 +96,7 @@ if (!read.Status || !unpacked.Status) Console.WriteLine("读取/解包有失败�
 - **倍福 ADS**：M/I/Q 字节空间、点号 Bool 可优化；`ig=` 只允许原始字节内存组0x4020/0xF020/0xF030。`i=`句柄、`s=`符号、0xF005/0xF080等其他组、无点号Bool与点号Word透传。
 - **位流批布局**：`rel = 位号 − 对齐批首位号`，默认 byteOff=rel/8、BoolIndex=rel%8；FINS内存读命令 `01 01`，字响应大端偏移为 `(rel/8)^1`，加区基址后的字号≤65535（CNT/IR/DR/AR或A分别预留32768/256/512/2816），显式EM库号≤0xAF，CF非Bool透传。LSis_Cpu不优化，Yaskawa不使用位流；FX Links/Yokogawa位批另限128字节，即使调用方上限更大也不跨首帧。
 - **三菱 Melsec 白名单**：仅驱动支持的 MC 设备代码参与组包；未知代码、缺少数字或带尾随垃圾的地址自动降级为单点透传。`MelsecA4CNet` / `MelsecA4CNetOverTcp` 复用 A3C 地址模型并映射到 `ProtocolFamily.Mitsubishi`。
-- **线圈/位区 Bool 降级**：Modbus FC1/2（含非 Bool 误配）、Yaskawa 全部 Bool 及数字点号地址、Fanuc/Vigor/XinJE 位区 Bool、Toyo 全部 Bool、Panasonic 非 16 对齐 Bool、Fins TIM/CNT 点号 Bool、Cimon全部Bool及D点号均保留为原点单读。Yaskawa 仅无点号 UInt16 字地址且 SFC3/4/9/10 可组，`mfc=N;`/`x=N;` 须位于数字前、各至多一次并以 `;` 结尾，取值为无前导零十进制（驱动把前导 0 视为八进制）或 `0x` 十六进制，否则透传；Modbus 寄存器 Bool 最小响应按 2 字节计。 Modbus显式FC3/4的Bool也须带点号，非Bool点号及不适用类型的format=透传。
+- **线圈/位区 Bool 降级**：Modbus FC1/2（含非 Bool 误配）、Yaskawa 全部 Bool 及数字点号地址、Fanuc/Vigor/XinJE 位区 Bool、Toyo 全部 Bool、Panasonic 非 16 对齐 Bool、Fins TIM/CNT 点号 Bool、Cimon全部Bool及D点号均保留为原点单读。Yaskawa 仅无点号的数字字地址可组，当前源码还要求 MFC 省略或为 32，SFC 为 3/4/9/10，`mfc=N;`/`x=N;` 须位于数字前、各至多一次并以 `;` 结尾，取值为无前导零十进制（驱动把前导 0 视为八进制）或 `0x` 十六进制，否则透传；Modbus 寄存器 Bool 最小响应按 2 字节计。 Modbus显式FC3/4的Bool也须带点号，非Bool点号及不适用类型的format=透传。
 - **不支持组包的协议自动原样返回**：符号/标签访问以及不兼容地址模型，包括 `SiemensS7Plus` / `MelsecCipNet` / `OmronCipNet` / `KeyenceKvOld` / `KeyenceNanoSerial` / `PanasonicMcNet` / `AllenBradleyNet` 等；当前映射还移除 `SiemensFetchWriteNet` / `MelsecMcRNet` / `MelsecA1ENet` / `MelsecA1EAsciiNet` / `MelsecFxSerial` / `MelsecFxSerialOverTcp`，A3C/A4C 仍支持。 当前还整体透传 SiemensPPI/PPIOverTcp/MPI、Delta五种、Inovance非ComputerLink各模式、MegMeet三种；ComputerLink改用MitsubishiFx。
 - 新建组包批带 `List<BytesModel>`，Length是模型覆盖字节；全部降级点保留原对象、Length、扩展参数，不附加单点模型。数组均透传；文本Length按Driver单位（Siemens/Beckhoff/GE/Fuji_CST/LSis_Cnet/FastEnet按字节，Vigor C200+计数区文本×4，其余按字×2），Encoding只解码；零Length、AB文本、GE奇数Length文本透传。普通重叠规格用固定批首相对偏移，不累加前项宽度。模型上限不代表所有硬件已验证。
 - **解包 `isStringReverseByteWord`**（v26.235.2 起，4 个 `UnPacker`/`UnPackerAsync` 重载均有）：`String` 解包是否按 16 位字反转字节（每 2 字节一组交换，连接级配置——如欧姆龙 FINS 字符串按字反转字节读取）
