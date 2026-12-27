@@ -16,7 +16,7 @@
 
   <img src="https://img.shields.io/badge/.NET-10.0%2B-purple.svg"/>
   <img src="https://img.shields.io/badge/license-MIT-green"/>
-  <img src="https://img.shields.io/badge/version-1.0.2.17-blue"/>
+  <img src="https://img.shields.io/badge/version-1.0.2.18-blue"/>
   <img src="https://img.shields.io/badge/skills-4-orange"/>
   <img src="https://img.shields.io/github/stars/shunnet/SKILLS?style=social"/>
 
@@ -43,6 +43,12 @@
 | **📡 MQ-Skill** | `MQ-Skill/` | 📨 Using the library — messaging middleware | "Connect to MQTT at 127.0.0.1:1883, subscribe to factory/line1 and print messages" |
 | **🧩 PluginDev-Skill** | `PluginDev-Skill/` | ⚙️ Developing plugins — custom IDaq/IMq plugins for the Daq tool | "Develop a temperature/humidity sensor plugin — TCP sends 01 03 00 00 00 02, parse the response bytes" |
 | **🖥️ WpfUI-Skill** | `WpfUI-Skill/` | 🪟 UI development — WPF desktop applications | "Create a monitoring panel with dark theme, zh/en switching, LED status lights, and a property editor" |
+
+## Debug desktop guides
+
+- **WpfUI** · [Navigation, themes and multiple tabs](WpfUI-Skill/references/navigation.md) · [Snet controls and properties](WpfUI-Skill/references/debug-controls.md) · [View models and logs](WpfUI-Skill/references/debug-viewmodel.md) · [Run the Sim window and regression tests](WpfUI-Skill/references/debug-checks.md)
+- **DAQ** · [Debug sessions, subscriptions and Sim reads](DAQ-Skill/references/events.md) · [OPC DA HTTP configuration ownership](DAQ-Skill/references/plc-opc.md)
+- **MQ** · [Client, server and delivery checks](MQ-Skill/references/interface.md) · [MQTT loopback and QoS](MQ-Skill/references/mqtt.md)
 
 ## Daq implementation guides
 
@@ -190,7 +196,7 @@ Help users build modern desktop applications on the Snet WPF framework, covering
 
 Use existing project settings and ask only for missing details that affect the result.
 
-**Files** Install the full skill directory with SKILL.md and references/. · [中文 README](README.md) | [English README](README.en.md)
+**Files** Install the full skill directory with `SKILL.md`, `references/` and `assets/`. The runnable WPF probe lives in `assets/DebugSimProbe/`. · [中文 README](README.md) | [English README](README.en.md)
 
 
 

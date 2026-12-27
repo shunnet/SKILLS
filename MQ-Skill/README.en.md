@@ -1,6 +1,6 @@
 # MQ-Skill — Snet Messaging Middleware Skill
 
-**Version:** 1.0.1.16
+**Version:** 1.0.1.17
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10 examples · Daq `6ddb076` targets .NET 11
@@ -23,7 +23,7 @@ A messaging middleware skill based on the [Snet](https://www.nuget.org/profiles/
 
 | Middleware | Operate class | Highlights |
 |--------|--------|------|
-| **MQTT** | `MqttClientOperate` / `MqttServiceOperate` / `MqttWebSocketServiceOperate` | Client + embedded broker + WebSocket, IMq QoS0; direct subscribe/publish APIs support QoS1/2 |
+| **MQTT** | `MqttClientOperate` / `MqttServiceOperate` / `MqttWebSocketServiceOperate` | Client, embedded broker and WebSocket. IMq used QoS 0 in 26.357.1 tests. Direct APIs support QoS 1/2. |
 | **Kafka** | `KafkaOperate` | High throughput, SASL auth, `BootstrapServers` connection |
 | **RabbitMQ** | `RabbitMQOperate` | AMQP protocol, 4 exchange types (direct/topic/fanout/headers) |
 | **RocketMQ** | `RocketMQOperate` | Apache RocketMQ 5.x, gRPC to Proxy, ACL/SSL |
@@ -46,15 +46,11 @@ A messaging middleware skill based on the [Snet](https://www.nuget.org/profiles/
 
 ## Unified API (IMq Interface)
 
-```csharp
-await mq.OnAsync();                              // connect
-await mq.ProduceAsync(topic, content);           // produce
-mq.OnDataEventAsync += async (s, e) => { ... };  // consumption data event
-await mq.ConsumeAsync(topic);                    // subscribe
-await mq.OffAsync();                             // disconnect
-```
+For an isolated MQTT check, call `OnAsync`, attach `OnDataEventAsync` and wait for `ConsumeAsync` to succeed. Publish a unique message from another client. Verify the send result and matching callback before detaching and disposing. See the [IMq API and receive probe](references/interface.md) and [two-client example](references/mqtt.md).
 
 ## DAQ Integration
+
+**Snet.Iot.Debug** · [Client, server and delivery checks](references/interface.md) · [MQTT loopback and QoS](references/mqtt.md)
 
 [Forwarding identity, ownership and rates](references/daq-forwarding.md)
 
@@ -64,7 +60,7 @@ In Daq, bind the MQ plugin to the project address. The following registry applie
 
 ## Related Skills
 
-- [DAQ-Skill](../DAQ-Skill) — data acquisition + auto-forwarding
-- [PluginDev-Skill](../PluginDev-Skill) — develop custom IMq plugins (chapter 8)
+- [DAQ-Skill](https://github.com/shunnet/SKILLS/tree/main/DAQ-Skill) — data acquisition + auto-forwarding
+- [PluginDev-Skill](https://github.com/shunnet/SKILLS/tree/main/PluginDev-Skill) — develop custom IMq plugins (chapter 8)
 
 - Install the entire folder, including SKILL.md and references/.

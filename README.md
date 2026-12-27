@@ -16,7 +16,7 @@
 
   <img src="https://img.shields.io/badge/.NET-10.0%2B-purple.svg"/>
   <img src="https://img.shields.io/badge/license-MIT-green"/>
-  <img src="https://img.shields.io/badge/version-1.0.2.17-blue"/>
+  <img src="https://img.shields.io/badge/version-1.0.2.18-blue"/>
   <img src="https://img.shields.io/badge/skills-4-orange"/>
   <img src="https://img.shields.io/github/stars/shunnet/SKILLS?style=social"/>
 
@@ -43,6 +43,12 @@
 | **📡 MQ-Skill** | `MQ-Skill/` | 📨 使用库 — 消息中间件收发 | "通过MQTT连接 127.0.0.1:1883，订阅 factory/line1 并打印消息" |
 | **🧩 PluginDev-Skill** | `PluginDev-Skill/` | ⚙️ 开发插件 — 自定义 IDaq/IMq 插件对接 Daq 工具 | "开发一个温湿度传感器插件，TCP发送 01 03 00 00 00 02，解析响应字节" |
 | **🖥️ WpfUI-Skill** | `WpfUI-Skill/` | 🪟 界面开发 — WPF 桌面应用 | "创建一个监控面板，深色主题，中英文切换，LED状态灯，属性编辑器" |
+
+## Debug 调试工具开发
+
+- **WpfUI** · [导航、换肤与多开](WpfUI-Skill/references/navigation.md) · [Snet 控件与参数](WpfUI-Skill/references/debug-controls.md) · [ViewModel 与日志](WpfUI-Skill/references/debug-viewmodel.md) · [运行 Sim 窗口与回归](WpfUI-Skill/references/debug-checks.md)
+- **DAQ** · [调试会话、订阅与 Sim 读值](DAQ-Skill/references/events.md) · [OPC DA HTTP 参数归属](DAQ-Skill/references/plc-opc.md)
+- **MQ** · [客户端与服务端、消费验证](MQ-Skill/references/interface.md) · [MQTT 回环与 QoS](MQ-Skill/references/mqtt.md)
 
 ## Daq 开发实战
 
@@ -190,7 +196,7 @@
 
 优先采用现有项目配置，仅核对影响结果的缺失信息。
 
-**安装** 保留技能目录中的 SKILL.md 和 references/。
+**安装** 保留技能目录中的 `SKILL.md`、`references/` 和 `assets/`，其中 `assets/DebugSimProbe/` 用于运行 WPF 验证窗口。
 
 
 

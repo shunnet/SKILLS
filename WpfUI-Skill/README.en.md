@@ -1,6 +1,6 @@
 # WpfUI-Skill — Modern WPF UI Development Skill
 
-**Version:** 1.0.1.18
+**Version:** 1.0.1.19
 **Author:** Shun
 **License:** MIT
 
@@ -13,6 +13,8 @@
 This skill requires `Snet.Windows.Controls` first, then `Wpf.Ui.Controls` only for missing capabilities. Native interactive-control fallback is prohibited. Layout panels and resource/template primitives follow the explicit SKILL.md boundary. Consult [Debug](https://github.com/shunnet/Debug) and [the Daq WPF frontend](https://github.com/shunnet/Daq/tree/main/Snet.Iot.Daq).
 
 ## ✨ Capabilities
+
+**Snet.Iot.Debug** · [Navigation, themes and multiple tabs](references/navigation.md) · [Snet controls and properties](references/debug-controls.md) · [View models and logs](references/debug-viewmodel.md) · [Run the Sim window and regression tests](references/debug-checks.md)
 
 [WPF controls, binding and interaction](references/daq-views.md) · [C# commands and configuration](references/daq-backend.md) · [Offline example](references/monitor-panel.md) · [Shared graph](references/daq-graph.md)
 
@@ -41,4 +43,4 @@ This skill requires `Snet.Windows.Controls` first, then `Wpf.Ui.Controls` only f
 
 ## 📄 Files
 
-- Install the entire folder, including SKILL.md and references/.
+- Install the entire folder, including `SKILL.md`, `references/` and `assets/`. The runnable WPF probe lives in `assets/DebugSimProbe/`.

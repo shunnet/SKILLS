@@ -2,7 +2,7 @@
 name: daq-skill
 description: 使用 Snet 现有 IDaq 驱动实现设备连接、地址配置、读写、订阅和采集转发。新增驱动用 plugindev-skill。
 metadata:
-  version: 1.0.1.21
+  version: 1.0.1.22
   hermes:
     tags: [daq, iot, plc, industrial-automation, modbus, siemens, opc-ua, iec61850, iec60870, mqtt, kafka]
     related_skills: [mq-skill, plugindev-skill, wpfui-skill]
@@ -16,6 +16,7 @@ metadata:
 ## 使用与验收
 
 从现有配置确定设备型号、通道、地址、数据类型和采集周期。示例可用标注的占位值。仅在要求转发时核对目标和格式，真实操作前确认目标与授权。
+在 Snet.Iot.Debug 使用采集模板时，先查[独立调试会话和 Sim 示例](references/events.md)第 13.1 节，核对配置实例、逐点质量、回调和释放。OPC DA HTTP 两端的参数见[协议选择](references/plc-opc.md)。页面接线和多开交给 `wpfui-skill`。
 在 Daq 宿主内先区分临时试读、常驻订阅和借用连接。复用 `PluginHandlerCore` 与 `DqaHandler`，WPF 交互用 `wpfui-skill`，消息投递用 `mq-skill`。
 沿用项目 IDaq 生命周期、异步调用、取消和释放契约。核对 ProtocolType 与驱动、地址单位及实际响应。区分读值、质量、订阅回调、重连和写后读回结果。按范围验证并释放测试资源。
 

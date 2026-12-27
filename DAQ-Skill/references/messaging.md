@@ -2,78 +2,10 @@
 
 ### 8.1 MQTT Client / Service / WebSocket
 
-**MQTT Client（最常用 — 连接外部 Broker）：**
+采集转发先核对设备地址、目的实例、主题与实际负载格式。对照 [Daq 宿主](daq-host.md)区分常驻采集和一次试读。Debug 的消息页使用独立实例，不能拿它替代宿主转发链路的验收。
 
-```csharp
-using Snet.Mqtt.client;
-using MQTTnet.Protocol;   // MqttQualityOfServiceLevel 枚举所在命名空间
-using Snet.Model.@enum;   // ResponseType 枚举
-
-var config = new MqttClientData.Basics
-{
-    SN = "my-mqtt",              // 重要：用于 ISns 匹配
-    IpAddress = "127.0.0.1",     // ← 属性名是 IpAddress，不是 Ip！
-    Port = 1883,                  // 库默认 6688，需改标准端口
-    UserName = "admin",           // 默认 "shunnet"
-    Password = "password",        // 默认 "shunnet"
-    ClientID = null,              // 客户端ID，null 则自动生成随机
-    MessageExpirationTime = 86400000,  // 消息过期时间(ms)，默认 24h
-    QualityOfServiceLevel = MqttQualityOfServiceLevel.AtMostOnce, // QoS: AtMostOnce/AtLeastOnce/ExactlyOnce
-    ResponseType = ResponseType.Content,  // Content/Bytes/ContentWithTopic
-};
-using var mq = await MqttClientOperate.InstanceAsync(config);
-await mq.OnAsync();
-
-// 生产
-await mq.ProduceAsync("topic/hello", "hello world");
-
-// 消费（异步事件）
-mq.OnDataEventAsync += async (sender, e) =>
-{
-    if (!e.Status) return;
-    string content = e.GetSource<string>();
-    Console.WriteLine($"收到: {content}");
-    await Task.CompletedTask;
-};
-await mq.ConsumeAsync("topic/hello");
-
-Console.ReadKey();
-await mq.OffAsync();
-```
-
-**MQTT Service（内置 Broker — 无需外部 MQTT 服务器）：**
-
-```csharp
-using Snet.Mqtt.service;
-
-var config = new MqttServiceData.Basics
-{
-    Port = 6688,
-    MaxNumber = 10000,    // 最大客户端连接数
-};
-using (MqttServiceOperate mqttService = await MqttServiceOperate.InstanceAsync(config))
-{
-    await mqttService.OnAsync();
-    // 内置 MQTT Broker 已启动，客户端可连接 mqtt://127.0.0.1:6688
-}
-```
-
-**MQTT WebSocket Service（支持浏览器 WebSocket 连接）：**
-
-```csharp
-using Snet.Mqtt.service.websocket;
-
-var config = new MqttWebSocketServiceData.Basics
-{
-    Port = 6688,          // MQTT 端口
-    WsPort = 8866,        // WebSocket 端口
-};
-using (MqttWebSocketServiceOperate wsService = await MqttWebSocketServiceOperate.InstanceAsync(config))
-{
-    await wsService.OnAsync();
-    // 浏览器可通过 ws://127.0.0.1:8866 连接
-}
-```
+- **调用端** 使用 `MqttClientOperate`。每轮新建主题和标记，先挂 `OnDataEventAsync` 并确认 `ConsumeAsync` 成功，再用另一个客户端发布。`ResponseType.ContentWithTopic` 可同时核对主题和内容。保留消息可能在新一轮发布前到达。详见 `mq-skill` 的 `references/interface.md` 和 `references/mqtt.md` 中的 `MqttProbe` 与 `MqttRoundTrip`。
+- **服务端** 用 `MqttServiceOperate` 监听，`MaxNumber` 对应 TCP 连接积压队列。`MqttWebSocketServiceOperate` 同时配置独立的 `Port` 和 `WsPort`，浏览器路径由 `Uri` 决定，默认示例为 `ws://127.0.0.1:8866/shun`。核对两处监听成功，保持服务到收发验证结束。客户端释放后再关闭本轮自建服务。
 
 ### 8.2 Kafka / RabbitMQ / NetMQ / Netty
 

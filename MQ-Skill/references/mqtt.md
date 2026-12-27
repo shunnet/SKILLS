@@ -5,79 +5,117 @@
 
 ### 1.1 MQTT Client（连接外部 Broker）
 
+把[消费探针](interface.md)中的 `MqttProbe` 和下列类放在同一项目里。用两个不同的客户端验证一次收发。先挂回调并等订阅成功，再发送带本轮标记的消息。若提前订阅失败，立刻结束，发布失败则取消等待。这里用具体的 `PublishAsync` 明确关闭保留。要核对应用中 `IMq.ProduceAsync` 的实际行为，在隔离的临时 Broker 另测第 1.5 节。
+
 ```csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Snet.Mqtt.client;
-using MQTTnet.Protocol;   // MqttQualityOfServiceLevel 枚举所在命名空间
-using Snet.Model.@enum;  // ResponseType 枚举
 
-var config = new MqttClientData.Basics
+public static class MqttRoundTrip
 {
-    SN = "my-mqtt",              // 重要：用于 ISns 匹配
-    IpAddress = "127.0.0.1",     // ← 属性名是 IpAddress，不是 Ip！
-    Port = 1883,                  // 库默认 6688，需改标准端口
-    UserName = "admin",           // 默认 "shunnet"
-    Password = "password",        // 默认 "shunnet"
-    ClientID = null,              // 客户端ID，null 则自动生成随机
-    MessageExpirationTime = 86400000,  // 消息过期时间(ms)，默认 24h
-    QualityOfServiceLevel = MqttQualityOfServiceLevel.AtMostOnce, // ⚠️ 该值仅用于遗嘱(Will)消息；IMq 生产/消费固定 QoS0（ProduceAsync→PublishAsync 硬编码 QoSLevel 默认 0）
-    ResponseType = ResponseType.Content,  // Content/Bytes/ContentWithTopic
-};
-using var mq = await MqttClientOperate.InstanceAsync(config);
-await mq.OnAsync();
+    /// <summary>配置工厂每次返回新的实例，两个客户端连接同一隔离 Broker。</summary>
+    public static async Task RunAsync(Func<MqttClientData.Basics> create, CancellationToken token)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
+        limit.CancelAfter(TimeSpan.FromSeconds(20));
+        var ct = limit.Token;
+        string topic = $"probe/{Guid.NewGuid():N}";
+        string expected = Guid.NewGuid().ToString("N");
+        await using var publisher = new MqttClientOperate(create());
+        var opened = await publisher.OnAsync(ct);
+        ct.ThrowIfCancellationRequested();
+        if (!opened.Status) throw new InvalidOperationException(opened.Message);
 
-// 生产（字符串）
-await mq.ProduceAsync("topic/hello", "hello world");
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var read = MqttProbe.VerifyAsync(create(), topic, expected, () => ready.TrySetResult(), ct);
+        async Task PublishOnceAsync()
+        {
+            try
+            {
+                // 订阅失败时 read 已结束，由 WhenAll 传递失败原因。
+                if (await Task.WhenAny(ready.Task, read).WaitAsync(ct) == read) return;
+                var sent = await publisher.PublishAsync(topic, expected, Retain: false, token: ct);
+                ct.ThrowIfCancellationRequested();
+                if (!sent.Status) throw new InvalidOperationException(sent.Message);
+            }
+            catch
+            {
+                limit.Cancel();
+                throw;
+            }
+        }
+        await Task.WhenAll(read, PublishOnceAsync());
+    }
+}
+```
 
-// 生产（字节）
-await mq.ProduceAsync("topic/hello", new byte[] { 0x01, 0x02, 0x03 });
+在引入 `System` 和 `Snet.Mqtt.client` 的异步方法中调用。`port`、`userName`、`password` 来自隔离测试环境。两个客户端各有自己的 `ClientID`，避免互相顶下线。`ContentWithTopic` 让回调同时校验主题和文本。字节载荷另按 `ResponseType` 与实际回调类型处理。
 
-// 消费（异步事件）
-mq.OnDataEventAsync += async (sender, e) =>
+```csharp
+await MqttRoundTrip.RunAsync(() => new MqttClientData.Basics
 {
-    if (!e.Status) return;
-    string content = e.GetSource<string>();
-    Console.WriteLine($"收到: {content}");
-    await Task.CompletedTask;
-};
-await mq.ConsumeAsync("topic/hello");
-
-Console.ReadKey();
-await mq.OffAsync();
+    IpAddress = "127.0.0.1",
+    Port = port,
+    UserName = userName,
+    Password = password,
+    ClientID = Guid.NewGuid().ToString("N"),
+    ResponseType = Snet.Model.@enum.ResponseType.ContentWithTopic
+}, token);
 ```
 
 ### 1.2 MQTT Service（内置 Broker — 无需外部 MQTT 服务器）
 
+在已隔离网络的测试宿主内运行。传入已配置认证和空闲端口的 `settings`。`verify` 负责在监听期间完成客户端验证并释放客户端。不要把日志里的回环地址当作只监听本机的保证。
+
 ```csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Snet.Mqtt.service;
 
-var config = new MqttServiceData.Basics
+public static class MqttServiceTest
 {
-    Port = 6688,          // 监听端口
-    MaxNumber = 10000,    // TCP 连接积压数（backlog，非客户端数量上限）
-};
-using (var mqttService = await MqttServiceOperate.InstanceAsync(config))
-{
-    await mqttService.OnAsync();
-    // 内置 MQTT Broker 已启动，客户端可连接 mqtt://127.0.0.1:6688
+    /// <summary>作用域覆盖整个收发过程，启动失败、取消和回调失败均释放服务。</summary>
+    public static async Task RunAsync(MqttServiceData.Basics settings,
+        Func<CancellationToken, Task> verify, CancellationToken token)
+    {
+        await using var broker = new MqttServiceOperate(settings);
+        var opened = await broker.OnAsync(token);
+        token.ThrowIfCancellationRequested();
+        if (!opened.Status) throw new InvalidOperationException(opened.Message);
+        await verify(token);
+    }
 }
 ```
+
+`MqttServiceData.Basics.Port` 指定监听端口，`MaxNumber` 传给 `WithConnectionBacklog`，表示待处理连接的队列长度，不能用来统计在线客户端。
 
 > **注意：** `MqttServiceOperate` 继承 `CoreUnify`（非 MqAbstract），只有 `On/Off/GetStatus`，**没有** `Produce/Consume`——它是 Broker 服务端，不是客户端。
 
 ### 1.3 MQTT WebSocket Service（浏览器 WebSocket 连接）
 
+在已隔离网络的测试宿主内运行。传入已配置认证和空闲端口的 `settings`。`verify` 负责在监听期间完成客户端验证并释放客户端。不要把日志里的回环地址当作只监听本机的保证。
+
 ```csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Snet.Mqtt.service.websocket;
 
-var config = new MqttWebSocketServiceData.Basics
+public static class MqttWebSocketServiceTest
 {
-    Port = 6688,          // MQTT 端口
-    WsPort = 8866,        // WebSocket 端口
-};
-using (var wsService = await MqttWebSocketServiceOperate.InstanceAsync(config))
-{
-    await wsService.OnAsync();
-    // 浏览器连接地址: ws://127.0.0.1:8866/shun（Uri 默认 "shun"）
+    /// <summary>作用域覆盖整个收发过程，启动失败、取消和回调失败均释放服务。</summary>
+    public static async Task RunAsync(MqttWebSocketServiceData.Basics settings,
+        Func<CancellationToken, Task> verify, CancellationToken token)
+    {
+        await using var broker = new MqttWebSocketServiceOperate(settings);
+        var opened = await broker.OnAsync(token);
+        token.ThrowIfCancellationRequested();
+        if (!opened.Status) throw new InvalidOperationException(opened.Message);
+        await verify(token);
+    }
 }
 ```
 
@@ -94,10 +132,14 @@ using (var wsService = await MqttWebSocketServiceOperate.InstanceAsync(config))
 | `UserName` / `Password` | `string?` | `"shunnet"` | 认证凭据 |
 | `ClientID` | `string?` | `null` | 客户端 ID（null 自动生成） |
 | `MessageExpirationTime` | `int` | `86400000` | 消息过期(ms) |
-| `QualityOfServiceLevel` | `MqttQualityOfServiceLevel` | `AtMostOnce` | ⚠️ 仅用于**遗嘱(Will)消息** QoS；IMq 生产/消费固定 QoS0（源码硬编码），设 QoS2 对收发无效果 |
+| `QualityOfServiceLevel` | `MqttQualityOfServiceLevel` | `AtMostOnce` | 检查当前包的发布与订阅处理，见下方回环验证 |
 | `ResponseType` | `ResponseType` | `Content` | 消费数据格式 |
 
-> **需要 QoS1/2 的订阅？** IMq 的 `ConsumeAsync` 固定 QoS0，需更高级别时用 `MqttClientOperate` 直连 API：`await mq.AddSubscribeAsync(topic, qosLevel)` / `await mq.RemoveSubscribeAsync(topic)`（QoSLevel 默认 0）。
+### 1.5 分清配置、请求与实际投递
+
+- **Debug 引用的包**。在本机隔离 MQTTnet Broker 上用 `Snet.Mqtt 26.357.1` 设置 `AtLeastOnce`。通过 `IMq.ConsumeAsync` 和 `IMq.ProduceAsync` 收发，服务端观测到订阅请求和发布均为 `AtMostOnce`，发布的 `Retain=true`。重新订阅也能收到旧值。不能靠面板已选 QoS 1 或仅收到一条消息认定设置生效。
+- **源码差异**。Shunnet `a9531c0` 的 `Snet/Snet.Mqtt/client/MqttClientOperate.cs` 已将 `basics.QualityOfServiceLevel` 分别传入 `PublishAsync` 和 `AddSubscribeAsync`。接入时先核对 `obj/project.assets.json` 实际解析的版本，再查对应实现。不要把某次检出的源码行为套到所有包。
+- **复验**。需要显式指定 QoS 时用 `MqttClientOperate` 的 `AddSubscribeAsync(topic, qosLevel, token)`、`PublishAsync(topic, content, qosLevel, Retain: false, token: token)`。分别核对订阅请求、授予的 QoS、进入 Broker 的发布与消费端实际接收。用本轮唯一标记配合[客户端探针](interface.md)，明确区分新消息、保留消息和重投。
 
 ## MqOperate 编排边界
 

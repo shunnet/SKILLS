@@ -1,0 +1,21 @@
+<snet:WindowBase x:Class="DebugSimProbe.ProbeWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:snet="https://snet.cn"
+    snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug"
+    snet:ResxLocalizationProvider.DefaultDictionary="Language"
+    Title="{snet:Loc Sim}" Width="800" Height="550" LoadAnimationEnabled="False"
+    ShowInTaskbar="False" ShowActivated="False" IsHitTestVisible="False">
+    <DockPanel Margin="12">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+            <snet:ButtonControl x:Name="Start" Content="{snet:Loc 打开}"
+                Command="{Binding On}" Icon="{DynamicResource Connect}" />
+            <snet:ButtonControl x:Name="Stop" Content="{snet:Loc 关闭}"
+                Command="{Binding Off}" Icon="{DynamicResource OffConnect}" />
+        </StackPanel>
+        <snet:LedGaugeControl x:Name="Indicator" DockPanel.Dock="Bottom"
+            Width="25" Height="25" HorizontalAlignment="Left" Color="{Binding LedColor}"
+            IsFlashing="{Binding DeviceStatusFlashing, Mode=OneWay}" />
+        <snet:PropertyControl x:Name="Parameters" BasicsData="{Binding BasicsData, Mode=OneWay}" />
+    </DockPanel>
+</snet:WindowBase>

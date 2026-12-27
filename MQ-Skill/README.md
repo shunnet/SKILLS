@@ -1,6 +1,6 @@
 # MQ-Skill — Snet 消息中间件应用技能
 
-**版本:** 1.0.1.16
+**版本:** 1.0.1.17
 **作者:** Shun  
 **许可证:** MIT  
 **框架:** .NET 10 示例 · Daq `6ddb076` 宿主使用 .NET 11
@@ -23,7 +23,7 @@
 
 | 中间件 | 操作类 | 特点 |
 |--------|--------|------|
-| **MQTT** | `MqttClientOperate` / `MqttServiceOperate` / `MqttWebSocketServiceOperate` | Client+内置 Broker+WebSocket，IMq QoS0；直接订阅/发布API可选QoS1/2 |
+| **MQTT** | `MqttClientOperate` / `MqttServiceOperate` / `MqttWebSocketServiceOperate` | 客户端、内置 Broker、WebSocket。26.357.1 的 IMq 实测 QoS 0，直接订阅与发布 API 可选 QoS 1/2 |
 | **Kafka** | `KafkaOperate` | 高吞吐，SASL 认证，`BootstrapServers` 连接 |
 | **RabbitMQ** | `RabbitMQOperate` | AMQP 协议，4 种 Exchange（direct/topic/fanout/headers） |
 | **RocketMQ** | `RocketMQOperate` | Apache RocketMQ 5.x，gRPC 连 Proxy，ACL/SSL |
@@ -46,15 +46,11 @@
 
 ## 统一 API（IMq 接口）
 
-```csharp
-await mq.OnAsync();                              // 连接
-await mq.ProduceAsync(topic, content);           // 生产
-mq.OnDataEventAsync += async (s, e) => { ... };  // 消费数据事件
-await mq.ConsumeAsync(topic);                    // 订阅
-await mq.OffAsync();                             // 断开
-```
+在独立的 MQTT 验证中，先调用 `OnAsync`，挂接 `OnDataEventAsync` 并等待 `ConsumeAsync` 成功。另一个客户端发布本轮唯一消息，检查发送结果及匹配回调，再退订和释放。参见 [IMq 接口与接收探针](references/interface.md)和[双端调用示例](references/mqtt.md)。
 
 ## 与 DAQ 联动
+
+**Snet.Iot.Debug** · [客户端与服务端、消费验证](references/interface.md) · [MQTT 回环与 QoS](references/mqtt.md)
 
 [转发标识、连接归属与速率](references/daq-forwarding.md)
 
@@ -64,7 +60,7 @@ await mq.OffAsync();                             // 断开
 
 ## 相关技能
 
-- [DAQ-Skill](../DAQ-Skill) — 数据采集 + 自动转发
-- [PluginDev-Skill](../PluginDev-Skill) — 开发自定义 IMq 插件（第 8 章）
+- [DAQ-Skill](https://github.com/shunnet/SKILLS/tree/main/DAQ-Skill) — 数据采集 + 自动转发
+- [PluginDev-Skill](https://github.com/shunnet/SKILLS/tree/main/PluginDev-Skill) — 开发自定义 IMq 插件（第 8 章）
 
 - 安装时保留完整目录，包含 SKILL.md 和 references/。

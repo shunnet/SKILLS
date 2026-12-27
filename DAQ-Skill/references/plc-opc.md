@@ -49,7 +49,7 @@ await operate.OnAsync();
 ### 7.3 OPC UA / OPC DA
 
 > NuGet: `dotnet add package Snet.Opc -v <最新版本>`
-> OPC 项目提供 4 种操作类：UA 客户端、UA 服务端、DA 客户端（COM/DCOM）、DA HTTP 转发
+> OPC 项目提供 5 个操作类，分别为 UA 客户端、UA 服务端、DA 客户端（COM/DCOM）、DA HTTP 客户端、DA HTTP 转发服务端。
 
 **OPC UA Client（最常用）：**
 
@@ -144,6 +144,10 @@ using (OpcDaClientOperate operate = await OpcDaClientOperate.InstanceAsync(new O
 
 使用 `Snet.Opc.da.http.client.OpcDaHttpClientOperate` 采集。在可访问 COM 的 Windows 主机用 `Snet.Opc.da.http.service.OpcDaHttpServiceOperate` 托管转发，默认监听 127.0.0.1:6688。服务提供 15 条 POST 接口，按 opcname 管理 DA 会话，断开保留组配置、重连恢复、删除连接或停机释放客户端。GetStatusAsync 查监听状态，ReqGetConnectStatusOfOPC 查 DA 会话。
 
+**双开后关闭一页，另一页为什么断开？** `OpcDaHttpClientOperate` 把 `Basics.ServerName` 填入 `ReqConnectToOPC.Request.opcname`。服务端按 `opcname` 查 `connections`，`OpenAsync` 将它写到 DA 的 `settings.SName`。`GroupName` 只区分同一会话内的组。`OffAsync` 发送的 `ReqDisConnectOfOPC` 也按服务名定位。不能靠修改默认 `SName`、分配新页签或改组名获得两条独立 DA 连接。
+
+同一服务名需要独立启停时，使用各自独立的转发实例。必须共享时，由明确的会话持有者协调启停，最后一个使用者退出后才断开。不要让每页分别释放共享连接。验收时对照请求轨迹，确认关 A 后 B 的 `ReqGetConnectStatusOfOPC` 和只读点仍有效，未被重连掩盖。Sim 双模型测试只覆盖本地隔离。
+
 配置用 `OpcDaHttpServiceData.Basics.HttpService`（监听参数）与 `OpcDa`（DA 参数）。改端口用 `new OpcDaHttpServiceData.Basics { HttpService = { Port = 17688 } }` 保留默认 POST 路由。`RequestCompleted` 返回 HTTP 完成快照，含被 HTTP 层拒绝的请求。分派后可读 `ResponseData` 中的 V2 业务响应，HTTP 200 仍需检查 `ret`。诊断回调保持简短，避免直接记录原始 URL/正文/响应对象。
 
 当前源码请求总时限 5 秒（含正文）且响应体限 8 MiB；调用方取消传播，超时/超限为失败结果。启动自动配置中途失败回滚；OffAsync 先停止/释放订阅再按实际连接状态发送一次远端断开。写入值按 InvariantCulture 转字符串。
@@ -151,15 +155,15 @@ using (OpcDaClientOperate operate = await OpcDaClientOperate.InstanceAsync(new O
 ```csharp
 using Snet.Opc.da.http.client;
 
-using (OpcDaHttpClientOperate operate = await OpcDaHttpClientOperate.InstanceAsync(new OpcDaHttpClientData.Basics
+// 配置示例。传给当前页的驱动工厂，按部署环境填写已注册的服务名。
+var settings = new OpcDaHttpClientData.Basics
 {
-    IpAddress = "192.168.0.1",          // 无 ServerUrl 属性
-    Port = 8080,
+    IpAddress = "127.0.0.1",          // 对应上文修改后的 HTTP 监听端点
+    Port = 17688,
     ServerName = "Knight.OPC.Server.Demo",
-}))
-{
-    await operate.OnAsync();
-}
+    GroupName = "Snet"
+};
+System.Func<OpcDaHttpClientOperate> createDriver = () => new OpcDaHttpClientOperate(settings);
 ```
 
 ### 7.4 三菱 PLC
@@ -181,6 +185,8 @@ await operate.OnAsync();
 ```
 
 ### 7.5 模拟库（无硬件测试）
+
+首次验证优先用[静态点试读与质量检查](events.md)。以下动态点的首次读取可能早于首个有效样本。
 
 ```csharp
 using Snet.Sim;

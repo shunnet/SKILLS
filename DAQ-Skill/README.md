@@ -1,6 +1,6 @@
 # DAQ-Skill — 工业物联网数据采集技能
 
-**版本:** 1.0.1.21
+**版本:** 1.0.1.22
 **作者:** Shun  
 **许可证:** MIT  
 **框架:** .NET 10 示例 · Daq `6ddb076` 宿主使用 .NET 11
@@ -98,6 +98,8 @@
 | `Snet.Netty` | Client/Service | `Snet.Netty.client.NettyClientOperate.{SN}` |
 
 ## 数据转发机制
+
+**Snet.Iot.Debug** · [调试会话、订阅与 Sim 读值](references/events.md) · [OPC DA HTTP 参数归属](references/plc-opc.md)
 
 [试读、订阅与停采](references/daq-host.md)
 

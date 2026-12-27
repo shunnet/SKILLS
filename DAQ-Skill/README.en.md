@@ -1,6 +1,6 @@
 # DAQ-Skill — Industrial IoT Data Acquisition Skill
 
-**Version:** 1.0.1.21
+**Version:** 1.0.1.22
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10 examples · Daq `6ddb076` targets .NET 11
@@ -98,6 +98,8 @@ A full-stack industrial IoT data acquisition library based on the [Snet](https:/
 | `Snet.Netty` | Client/Service | `Snet.Netty.client.NettyClientOperate.{SN}` |
 
 ## Data Forwarding Mechanism
+
+**Snet.Iot.Debug** · [Debug sessions, subscriptions and Sim reads](references/events.md) · [OPC DA HTTP configuration ownership](references/plc-opc.md)
 
 [Test reads and acquisition lifecycle](references/daq-host.md)
 

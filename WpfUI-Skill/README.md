@@ -1,6 +1,6 @@
 # WpfUI-Skill — WPF 现代化界面开发技能
 
-**版本:** 1.0.1.18
+**版本:** 1.0.1.19
 **作者:** Shun
 **许可证:** MIT
 
@@ -13,6 +13,8 @@
 使用本技能时必须优先使用 `Snet.Windows.Controls` 内置控件；缺少所需能力时才用 `Wpf.Ui.Controls`，禁止回退原生交互控件。布局面板和资源/模板基础元素按 SKILL.md 的明确边界使用。实现参考 [Debug](https://github.com/shunnet/Debug) 与 [Daq WPF 端](https://github.com/shunnet/Daq/tree/main/Snet.Iot.Daq)。
 
 ## ✨ 能力
+
+**Snet.Iot.Debug** · [导航、换肤与多开](references/navigation.md) · [Snet 控件与参数](references/debug-controls.md) · [ViewModel 与日志](references/debug-viewmodel.md) · [运行 Sim 窗口与回归](references/debug-checks.md)
 
 [页面选型、绑定与交互](references/daq-views.md) · [C# 后端与配置同步](references/daq-backend.md) · [离线面板](references/monitor-panel.md) · [双端图谱](references/daq-graph.md)
 
@@ -41,4 +43,4 @@
 
 ## 📄 文件
 
-- 安装时保留完整目录，包含 SKILL.md 和 references/。
+- 安装时保留完整目录，包含 `SKILL.md`、`references/` 和 `assets/`，其中 `assets/DebugSimProbe/` 用于运行 WPF 验证窗口。

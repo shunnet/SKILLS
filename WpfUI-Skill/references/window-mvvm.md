@@ -139,7 +139,7 @@ public class MainViewModel : BindNotify
 }
 ```
 
-**优势：** 无需手动声明 `private string _userName` 后备字段，属性值存储在内部线程安全的 `Dictionary<string, object>` 中，`SetProperty` 自动触发 `OnPropertyChanged`。
+表达式方式由 `BindNotify` 管理存储并发出属性通知。上例的只读 `UserName` 适合展示。需要表单回写时提供公开 setter，用同一表达式读取与写入。集合和 WPF 文档仍应在所属 UI 线程更新。见 [Debug 的可编译命令与消息示例](debug-viewmodel.md)。
 
 ### EventCommand 行为
 
