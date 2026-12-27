@@ -1,212 +1,40 @@
-## 🏗️ 第二十二章：生产级应用架构实战
+## 🏗️ 第二十二章：Daq 的窗口、服务与设备生命周期
 
-综合运用所有章节的技术，构建与 [Daq](https://github.com/shunnet) 同级的完整工业物联网桌面应用。
+按 [Daq 的 WPF 工程](https://github.com/shunnet/Daq/tree/6ddb076085d8c6594616b9af51380328a9b1e2c7/Snet.Iot.Daq) 追踪。这里的 `GlobalConfigModel`、`SingleInstanceHandler` 和 `ConsoleDeviceModel` 都由宿主实现。使用控件库创建新工程时，不要把宿主类误当成 NuGet 的类型。
 
-### 项目结构
+### 启动时序
 
-```
-MyApp/
-├── App.xaml                  # 启动入口，加载主题
-├── App.xaml.cs               # 全局异常处理 + 图标加载
-├── MainWindow.xaml           # NavigationView 壳
-├── MainWindowViewModel.cs    # 菜单数据源
-├── Language.resx             # 中文默认资源
-├── Language.en.resx          # 英文翻译资源
-├── resources/
-│   └── icons.xaml            # 自定义图标
-├── view/                     # View（每个协议/功能一个）
-│   ├── SiemensView.xaml + .cs
-│   ├── ModbusView.xaml + .cs
-│   ├── SvgView.xaml + .cs
-│   └── ...
-├── viewModel/                # ViewModel（对应 View）
-│   ├── SiemensViewModel.cs
-│   ├── ModbusViewModel.cs
-│   ├── SvgViewModel.cs
-│   └── ...
-└── data/                     # 数据模型
-    ├── ItemsControlBody.cs
-    └── ...
-```
+1. `App.xaml` 合并主题，`App.OnStartup` 先做单实例判定。`if (!SingleInstance(e)) return;` 必须早于读取插件和启动服务。
+2. `Init()` 用 `InjectionWpf.AddService` 注册有确认和取消按钮的 `PropertyControl` 单例，缓存设备、地址等选择视图。第一次访问 `GlobalConfigModel` 就可能触发静态初始化并解析缓存视图与 VM。先注册再解析，避免页面和服务各持一套数据。
+3. 按依赖读取插件、地址和项目。先有插件及地址索引，后按稳定 ID 还原项目绑定。保存位置与加载路径必须指向同一数据根目录。确认[全局事件](runtime.md)和业务图标已经加载。
+4. `InjectionWpf.Window<MainWindow, MainWindowModel>(true)` 获取窗口，`Show()` 后注册主窗口句柄。导航缓存页切入时刷新数据。不要每次 `Loaded` 都初始化驱动、重建 DataContext 或重复注册消息事件。
 
-### App.xaml — 启动配置
+### 谁创建，谁释放
 
-```xml
-<Application x:Class="MyApp.App"
-    xmlns:wpfui="http://schemas.lepo.co/wpfui/2022/xaml"
-    Exit="OnExit" Startup="OnStartup">
-    <Application.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <!-- 深色主题 -->
-                <ResourceDictionary Source=
-                    "pack://application:,,,/Snet.Windows.Core;component/themes/DarkTheme.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-    </Application.Resources>
-</Application>
-```
+| 对象 | 创建及使用 | 退出或重建 |
+| --- | --- | --- |
+| 主窗口 | `MainWindowModel` 管导航与退出命令 | `OnClosing` 普通关闭时取消关闭、隐藏到托盘。退出命令等待已经创建的 `ConsoleModel` 和 `PluginBrowseModel` 释放，再置 `IsForceClose` 并关应用。关闭时不要为了清理再实例化页面 |
+| 选择器与参数面板 | 所有者复用同一视图，传独立草稿 | 禁止并发挂载。确认、取消、异常都解除本次附加的事件和引用 |
+| 控制台 | `ConsoleModel` 初始化消息、监控图表、UA 与 MQTT 服务，注册刷新委托 | 先阻断刷新，再停止设备和服务，释放图表、消息和事件。`App.OnExit` 清理单实例和容器 |
+| 采集设备 | `ConsoleDeviceModel` 按配置签名管理本设备的采集、转发和回调 | 停采、重配和重试共享操作锁。单台停止不能影响共享相同配置的其他设备，详见[设备并发](daq-backend.md) |
+| 图谱弹窗 | 只读快照，宿主拥有浏览器与刷新任务 | 关闭只释放展示资源，不停止采集。详见[共享图谱](daq-graph.md) |
 
-### App.xaml.cs — 全局配置
+新增试读页要显式接入 `MainWindowModel.CloseAsync` 的关闭顺序。现有方法仅等待控制台和插件浏览器。先禁止新试读、让页面选择失效，等待非空的 `Read.ExecutionTask`，释放独占的面板日志，再关闭共享控制台。未创建的页面无需解析。回到托盘时不能执行这条退出链。
 
-```csharp
-public partial class App : Application
-{
-    public static readonly LanguageModel LanguageOperate = new(
-        "MyApp", "Language", "MyApp.dll");
+## 🔌 第二十三章：从插件浏览到试读
 
-    private void OnStartup(object sender, StartupEventArgs e)
-    {
-        RegisterEvents();  // 三层全局异常捕捉
-        IconsHandler.Loading(
-            "pack://application:,,,/MyApp;component/resources/icons.xaml");
-        InjectionWpf.Window<MainWindow, MainWindowViewModel>(true).Show();
-    }
+### 先区分包、插件类和设备配置
 
-    private void OnExit(object sender, ExitEventArgs e)
-    {
-        InjectionWpf.ClearService();
-        GC.Collect();
-    }
-}
-```
+- **包**用于安装和版本替换。使用宿主的 `PluginArchive` 验证并解压可信 ZIP 到独占暂存目录。解压时保留依赖路径。不要让 UI 列表的“下载成功”同时表示“已安装”和“正在采集”。
+- **插件类**由 `PluginHandlerCore` 管理。独立探测用 `await PluginHandlerCore.ProbePluginAsync(stagingDirectory, typeof(IDaq).FullName!, token)`，消息插件换成 `typeof(IMq).FullName!`。接口来自 `Snet.Model.@interface`。输入是解压后的目录及接口全名。探测会执行构造函数，只保留元数据，返回的 `Param` 为空。
+- **配置**有独立的 `Guid`。用插件默认参数或已有参数副本填充 `PropertyControl`，确认后再保存。`SN` 在宿主配置模型上是文件名，界面显示业务标识用 `DisplaySn`。带点的标识不能简单按点截断。项目引用按 ID 维护。
+- **运行实例**有独立的连接和生命周期。仅验证地址时复用 `address.TestReadAddressAsync(plugin)`。运行采集使用宿主常驻处理器。验证配置或装载成功不会自动创建项目转发关系。
 
-### 协议页 ViewModel 架构（示意）
+### 更新时不要丢失原设备状态
 
-> **⚠️ 示意架构，非可编译示例：** `DaqTemplateViewModel<T>` 类在 Daq 应用当前源码中不存在（见第十五章警示）。下述代码展示的是"IDaq + BasicsData + 命令 + 三区日志"的页面 VM 设计思路，实际开发请以 Daq 源码（viewModel/ 下的 AddressSettingsModel、ConsoleModel 等）为准。
+1. 在锁外完成用户确认。确认后进入进程内 `PluginHandlerCore.MutationGate`，锁内重查版本、路径及引用。调用已经持有该锁的现成安装流程时不要再包一层锁。
+2. 参考 `PluginSettingsModel.UploadPluginAsync`，记录受影响的设备和原运行状态，停止相关设备，保留旧目录，切换目录并从最终位置正式注册，写入清单和配置后再通知界面。正常和异常路径都释放互斥门。
+3. 失败时核对旧目录、注册、清单与设备状态是否全部恢复。只恢复先前正在运行的设备。插件仍被计时器、委托、属性面板、缓存类型或在途任务引用时，可回收加载上下文仍可能存活。先找引用和未完成的释放，不能把强制 GC 当作卸载依据。
+4. 安装后重新启动隔离宿主，验证同包多类、编辑旧配置、取消、试读失败和再次替换。`PluginBrowseCache.json` 缺目录时先核实数据根目录和父目录创建流程。缓存写入失败与安装失败要分开报告。
 
-```csharp
-// 示意：协议页 VM 的典型结构（非真实存在的类）
-public class ProtocolPageViewModel : BindNotify
-{
-    // === 核心对象 ===
-    public IDaq Daq { get; set; }            // 采集接口
-    public BasicsData BasicsData { get; set; }  // 协议配置对象（各协议自己的 Basics）
-    public string FileName { get; set; }     // 导出文件名
-    public string Key { get; set; }          // 多语言 Key
-
-    // === 生命周期 ===
-    public ProtocolPageViewModel()
-    {
-        LanguageHandler.OnLanguageEventAsync -= OnLanguageChangedAsync;
-        LanguageHandler.OnLanguageEventAsync += OnLanguageChangedAsync;
-        // On → 注册 Info/Data 异步事件 → 推送三区日志
-        // 导入: 文件选择 → 反序列化 → 重建实例；导出: BasicsData.ToJson() → 写入
-    }
-}
-```
-
-### ItemsControlBody — 通用列表项数据模型
-
-```csharp
-public class ItemsControlBody : BindNotify
-{
-    public string Name
-    {
-        get => GetProperty(() => Name);
-        set => SetProperty(() => Name, value);
-    }
-
-    public string Description
-    {
-        get => GetProperty(() => Description);
-        set => SetProperty(() => Description, value);
-    }
-
-    public string Path
-    {
-        get => GetProperty(() => Path);
-        set => SetProperty(() => Path, value);
-    }
-
-    public bool IsSelected
-    {
-        get => GetProperty(() => IsSelected);
-        set => SetProperty(() => IsSelected, value);
-    }
-}
-```
-
-### 应用启动流程总览
-
-```
-1. App.OnStartup
-   ├── RegisterEvents()           ← 三层全局异常捕获
-   ├── IconsHandler.Loading(...)  ← 加载自定义图标集
-   └── InjectionWpf.Window<MainWindow, MainWindowViewModel>()
-         └── WindowBase.SourceInitialized
-               └── 加载 DarkTheme / LightTheme
-                     └── WindowBase 模板渲染
-2. MainWindowViewModel 构造函数
-   ├── 构建 NavigationView 菜单树（Daq / Mq / 通信 / 工具）
-   └── 构建底部菜单（关于）
-3. 用户点击菜单项 → NavigationView 路由到对应的 View
-   └── View 构造 → 设置 DataContext = new ViewModel()
-         └── ViewModel 构造 → 初始化 BasicsData + Daq/Mq 实例
-               └── 加载 PropertyControl → 用户可编辑参数
-```
-
----
-
-## 🔌 第二十三章：插件热插拔架构
-
-基于 .NET `AssemblyLoadContext(isCollectible: true)` 实现完整的运行时插件热加载/卸载，无需重启进程。Daq 同时支持 **DAQ 采集插件** 和 **MQ 消息插件** 两种类型。
-
-### 加载流程
-
-```
-上传 ZIP 插件包 → 自动解压到插件目录 → 创建可回收 AssemblyLoadContext
-→ 通过 MemoryStream 流式加载 DLL（无文件锁）
-→ 扫描并实例化 IDaq / IMq 接口 → 注册到 IOC 容器 → 开始采集
-```
-
-### 卸载流程
-
-```
-停止采集 → 释放插件实例（IAsyncDisposable）
-→ 移除 IOC 注册 → 卸载 AssemblyLoadContext
-→ GC 回收 → 删除插件文件
-```
-
-### 技术亮点
-
-| 特性 | 说明 |
-|:---|:---|
-| 可回收上下文 | `AssemblyLoadContext(isCollectible: true)`，卸载后可被 GC 完整回收 |
-| 流式加载 | `MemoryStream` + `LoadFromStream` 加载 DLL，避免文件锁定，卸载后立即可删除 |
-| 类型一致性 | 共享接口程序集（`IDaq`、`IMq`）始终从默认上下文加载，确保 `as` 类型转换正确 |
-| 并发安全 | `ConcurrentDictionary` 管理插件实例与上下文，支持多插件并发操作 |
-| 双插件类型 | 同时支持 **DAQ** 和 **MQ** 两种插件接口 |
-| PDB 符号 | 加载时自动附带 PDB 调试符号文件 |
-
-### 插件契约
-
-```csharp
-// DAQ 采集插件 — 必须实现 IDaq 接口（Snet.Model/interface/IDaq.cs，17 子接口，含 IPacker）
-public interface IDaq : IOn, IOff, IRead, IWrite, ISubscribe,
-    IStatus, IEvent, IArgs, IInstance, ILog,
-    IWA, IObject, ILanguage, IClone, IPacker, IDisposable, IAsyncDisposable { }
-
-// MQ 消息插件 — 必须实现 IMq 接口（Snet.Model/interface/IMq.cs，13 子接口）
-public interface IMq : IOn, IOff, IProducer, IConsumer,
-    IStatus, IEvent, IArgs, IInstance, ILog,
-    ILanguage, IClone, IDisposable, IAsyncDisposable { }
-```
-
-### PluginHandlerCore 核心 API
-
-```csharp
-// 获取插件 UI 配置
-var plugins = PluginHandlerCore.GetPluginUIConfig<ObservableCollection<PluginListModel>>(configPath);
-
-// 初始化一个插件实例
-PluginHandlerCore.PluginOperate.InitPlugin(
-    pluginPath,           // ZIP/DLL 路径
-    interfaceFullName);   // "IDaq" 或 "IMq"
-```
-
----
-
-### Daq 配置保存
-
-WPF 与 Web 通过 `ProjectHandlerCore.RefreshBindings` 按 GUID 刷新所有引用和显示名。变更项目路径、采集或转发参数时检查运行实例、打开的页签与持久化结果。遇到旧副本保存冲突先重新加载。仅更新插件目录时无需重建项目树。详见 [Daq 采集与转发](https://docs.snet.cn/wpf/daq)。
+遇到 `MissingMethodException` 先比对插件编译引用、宿主实际加载的程序集及包内重复依赖，再看调用点。不要用 UI 捕获并忽略的方式让操作显示为成功。打包、契约及 WPF/Web 联调使用 `plugindev-skill`，采集与转发分别使用 `daq-skill`、`mq-skill`。

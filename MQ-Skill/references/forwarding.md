@@ -1,21 +1,22 @@
 ## 7. 与 DAQ 联动 — 采集数据自动转发
 
-DAQ 采集的数据可自动转发到任意中间件（**关键机制，详见 DAQ-Skill §1.1**）：
+本节介绍框架通过 `AddressMqParam` 和 `MqOperate` 自动转发。若要维护 Daq 的 WPF 或 Web，先看[宿主的 MQ 转发](daq-forwarding.md)。宿主使用项目树里的绑定和设备自己的 `MqHandler`。
 
 ### 7.1 前提：config/mq 配置文件注册实例
 
-> 自动转发只识别 **`config/mq/` 目录下 `{完整命名空间}.{类名}.{SN}.Mq.Config.json` 配置文件加载的实例**（`MqOperate.InstanceIoc` 注册表）。用户代码 `new` 创建的实例不注册，转发会报 "实例未找到"。
+默认在 `config/mq/` 放置 `{完整命名空间}.{类名}.{SN}.Mq.Config.json`，确认相应插件已加载并由 `MqOperate` 注册。用户代码单独 `new` 的实例不会自动进入该注册表。调用返回成功后仍须核实[入队与投递结果](mqtt.md)。
 
-> **⚠️ 热加载 key 不一致（已知缺陷，v26.226.1 起；26.256 源码核对仍成立）：** `MqOperate` **启动时扫描**注册的实例 key 与 ISns 格式一致（`命名空间.类名.SN`）；但**运行期间新增/修改**配置文件（watcher 热加载路径 `MqOperate.Monitor.cs` `TryLoadConfigAndCreateInstanceAsync` 的 `sn` 保留 `.Mq.Config` 后缀）注册的 key 会多保留 `.Mq.Config` 后缀，此时 ISns 定向转发仍报"实例未找到"。**规避：** 在 MqOperate 启动前放好配置文件；运行期动态加 MQ 实例后请重启应用或改用 DAQ-Skill §1.1 的事件内手动 `ProduceAsync`。
+旧版本热加载可能多保留 `.Mq.Config` 后缀。Shunnet `39722af` 的启动扫描与热加载均用 `ConfigKey` 按 `ConfigWatcherFormat` 取键。使用发布包时先核对实际版本、配置后缀与注册结果，勿直接套用其他版本的键名。
+
+示例文件为 `config/mq/Snet.Mqtt.client.MqttClientOperate.mqtt-target.Mq.Config.json`，凭据为占位符。
 
 ```json
-// config/mq/Snet.Mqtt.client.MqttClientOperate.mqtt-target.Mq.Config.json
 {
   "SN": "mqtt-target",
   "IpAddress": "127.0.0.1",
   "Port": 1883,
-  "UserName": "shunnet",
-  "Password": "shunnet",
+  "UserName": "<username>",
+  "Password": "<password>",
   "ClientID": null,
   "MessageExpirationTime": 86400000,
   "QualityOfServiceLevel": "AtMostOnce",
@@ -50,9 +51,3 @@ new AddressDetails
 | RocketMQ | `"Snet.RocketMQ.RocketMQOperate.{SN}"` |
 | NetMQ | `"Snet.NetMQ.NetMQOperate.{SN}"` |
 | Netty | `"Snet.Netty.client.NettyClientOperate.{SN}"` |
-
----
-
-### Daq 宿主的设备路径
-
-以上 `AddressMq` 是框架转发配置。Daq 的 Web 和 WPF 宿主通过 `MqHandler` 按项目和设备路径转发。完整与精简消息的 `SN` 均使用“路径各段 + 地址 GUID”，以 `·` 分隔，段内先将 `%` 转为 `%25`，再将 `·` 转为 `%C2%B7`。未提供前缀时沿用原 SN。完整设备路径重复会暂停相关设备的 MQ 和 UA 转发。改名后需同步消费端过滤条件。保存地址或插件后，按 GUID 核对所有引用该配置的设备和嵌套 MQ 节点。

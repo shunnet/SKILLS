@@ -1,9 +1,9 @@
 # PluginDev-Skill — Snet Daq Plugin Development Contract (IDaq + IMq)
 
-**Version:** 1.0.2.16
+**Version:** 1.0.2.17
 **Author:** Shun  
 **License:** MIT  
-**Framework:** .NET 10.0
+**Framework:** .NET 10 examples · Daq `6ddb076` targets .NET 11
 
 🌐 [中文 README](README.md) | [English README](README.en.md)
 
@@ -131,13 +131,18 @@ Acquired raw data (method decided by the AI)
 
 ## Packaging & Deployment
 
-```bash
-dotnet publish -c Release -o ./publish
+[Plugin discovery, configuration and loading](references/host-integration.md)
+
+For a plugin targeting `net11.0`, start with an empty output directory. Check the host references and ZIP layout in [the packaging guide](references/packaging.md) before upload.
+
+```powershell
+dotnet publish -c Release -f net11.0 -o ./publish
+if ($LASTEXITCODE -ne 0) { throw "Publish failed" }
 Compress-Archive -Path ./publish/* -DestinationPath MyPlugin.zip
 # → Daq tool → Plugin settings → Upload ZIP
 ```
 
-> **MQ plugins also need configuration registration after deployment:** create `config/mq/{namespace}.{class name}.{SN}.Mq.Config.json` in the Daq tool's runtime directory (content = JSON of Basics); MqOperate loads it automatically (see references/mq-contract.md §8.6).
+> Daq uses plugin configuration and forwarding bindings on project addresses. The standalone `MqOperate` registry under `config/mq/` is a separate integration.
 
 ## Reference Implementations
 

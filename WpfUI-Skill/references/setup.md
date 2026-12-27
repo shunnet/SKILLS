@@ -61,6 +61,6 @@ Snet.Windows.Controls
 
 ## Daq 通信图谱
 
-控制台和设备行复用 DeviceGraphWindow，传入首次定位的设备标识。WPF 与 Web 共用核心层 CommunicationGraph 和 communication.js。保持现有本地化和主题，关闭视图时取消刷新，重开核实首帧与后续采样。
+[共享图谱与 WebView2 排障](daq-graph.md)涵盖就绪握手、刷新、速率口径和关闭清理。控制台和设备行复用 DeviceGraphWindow，传入首次定位的设备标识。WPF 与 Web 共用核心层 CommunicationGraph 和 communication.js。保持现有本地化和主题，关闭视图时取消刷新，重开核实首帧与后续采样。
 
 图谱区分固定三分钟趋势和可切换范围的时间线。调试工具参考 MainNavigationView，仅对同一导航子项左键双击请求新建独立页签，已选项单击不重复建页。保留主题切换后的选中状态和历史。用 [Mq] 下的 [Redis] 两个独立页签检查收发，通用回调显示消息不代表 Streams 确认成功。

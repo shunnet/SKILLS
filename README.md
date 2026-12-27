@@ -16,7 +16,7 @@
 
   <img src="https://img.shields.io/badge/.NET-10.0%2B-purple.svg"/>
   <img src="https://img.shields.io/badge/license-MIT-green"/>
-  <img src="https://img.shields.io/badge/version-1.0.2.16-blue"/>
+  <img src="https://img.shields.io/badge/version-1.0.2.17-blue"/>
   <img src="https://img.shields.io/badge/skills-4-orange"/>
   <img src="https://img.shields.io/github/stars/shunnet/SKILLS?style=social"/>
 
@@ -44,7 +44,12 @@
 | **🧩 PluginDev-Skill** | `PluginDev-Skill/` | ⚙️ 开发插件 — 自定义 IDaq/IMq 插件对接 Daq 工具 | "开发一个温湿度传感器插件，TCP发送 01 03 00 00 00 02，解析响应字节" |
 | **🖥️ WpfUI-Skill** | `WpfUI-Skill/` | 🪟 界面开发 — WPF 桌面应用 | "创建一个监控面板，深色主题，中英文切换，LED状态灯，属性编辑器" |
 
+## Daq 开发实战
 
+- **WpfUI** · [页面选型、绑定与交互](WpfUI-Skill/references/daq-views.md) · [C# 后端与配置同步](WpfUI-Skill/references/daq-backend.md) · [离线面板](WpfUI-Skill/references/monitor-panel.md) · [双端图谱](WpfUI-Skill/references/daq-graph.md)
+- **DAQ** · [试读、订阅与停采](DAQ-Skill/references/daq-host.md)
+- **MQ** · [转发标识、连接归属与速率](MQ-Skill/references/daq-forwarding.md)
+- **PluginDev** · [配置面板、插件发现与装载排障](PluginDev-Skill/references/host-integration.md)
 
 ## 🔌 DAQ-Skill — 工业物联网数据采集
 
@@ -91,7 +96,7 @@
 
 - 📨 **7 种消息中间件** — MQTT（Client/Broker/WebSocket）、Kafka、RabbitMQ、RocketMQ、NetMQ、Netty、Redis
 - 🔗 **统一 IMq 接口** — Produce/Consume/OnDataEventAsync 用法一致，切换中间件不改业务逻辑
-- 🔄 **与 DAQ 联动** — `AddressMqParam` 配置 + `config/mq/` 注册，采集数据自动转发
+- 🔄 **与 DAQ 联动** — 独立框架使用 `AddressMqParam` 与 `config/mq/`。Daq 宿主使用项目转发绑定。
 - 🛠️ **故障排查** — 端口/认证/ResponseType/实例注册等常见问题速查
 
 ### 💬 场景示例
@@ -127,7 +132,7 @@
 - 🔍 **反射调用** — `ReflectionOperate` 动态加载外部 DLL、调用方法、注册事件
 - 📐 **数据类规范** — Basics 继承 SCData（DAQ）/独立类（MQ）、ProtocolType 枚举、Attribute 标注
 - 🔄 **核心数据链** — `采集原始数据 → AddressHandler.ExecuteDispose → 自动类型转换+反射解析+MQ转发`
-- 📦 **打包热插拔** — ZIP → 上传 Daq 工具 → 运行时加载/卸载（MQ 插件需 `config/mq/` 配置注册）
+- 📦 **打包热插拔** — ZIP → 上传 Daq 工具 → 运行时加载/卸载，在项目中绑定转发插件
 
 ### 🔑 核心原则
 
@@ -164,6 +169,7 @@
 - 🪟 **WindowBase 窗口基类** — 自定义标题栏、DPI感知、加载动画、Win32 集成
 - 🎨 **深色/浅色主题** — Material Design + Wpf.Ui 双引擎，一键切换，JSON 持久化
 - 🌍 **中英文多语言** — `LocExtension` / `BLoc` XAML 标记扩展，运行时热切换
+- 🧰 **WPF 后端** · 命令与分页、设备启停、配置重绑、日志批处理、图谱和退出清理
 - 🧩 **MVVM 架构** — `BindNotify` 表达式属性基类 + `InjectionWpf` DI容器 + EventCommand
 - 🎛️ **6 大内置控件** — ButtonControl / ComboBoxControl / TextBoxControl / LedGaugeControl / PageBarControl / PropertyControl
 - 🔧 **PropertyGrid 属性编辑器** — 40+ 注解，分类/可见性/条件启用/滑块/文件选择器/颜色选择器

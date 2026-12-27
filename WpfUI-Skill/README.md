@@ -1,6 +1,6 @@
 # WpfUI-Skill — WPF 现代化界面开发技能
 
-**版本:** 1.0.1.17
+**版本:** 1.0.1.18
 **作者:** Shun
 **许可证:** MIT
 
@@ -14,6 +14,9 @@
 
 ## ✨ 能力
 
+[页面选型、绑定与交互](references/daq-views.md) · [C# 后端与配置同步](references/daq-backend.md) · [离线面板](references/monitor-panel.md) · [双端图谱](references/daq-graph.md)
+
+- 🧰 **WPF 后端** · 命令与分页、设备启停、配置重绑、日志批处理、图谱和退出清理
 - 🪟 `WindowBase` 自定义窗口（标题栏按钮、DPI 感知、加载动画）
 - 🎨 深色/浅色主题一键切换（Material Design + Wpf.Ui）
 - 🌍 中英文多语言（`LocExtension` / `BLoc` 标记扩展，运行时热切换）

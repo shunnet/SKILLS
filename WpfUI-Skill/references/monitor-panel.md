@@ -1,191 +1,145 @@
-## 🧬 第十章：完整示例 — 数采监控面板
+## 🧬 第十章：用离线点位验证 Snet 控件
 
-下面是一个完整的 WPF 监控面板示例，结合了窗口基类、MVVM、多语言、PropertyGrid、LED 指示灯、分页等：
+在 Daq 的 WPF 引用环境中创建一个不连接设备的测试页面。先验证控件模板、命令与分页，再替换数据源。下列两段 C# 分文件放置，XAML 放入 `UserControl`。沿用[页面实战](daq-views.md)中的 `snet` 命名空间、Core 的 `Language` 和宿主主题。在应用字典中按[§6.2](property-grid.md)合并 `property/wpf/DataGrid/Generic.xaml` 和 `property/wpf/Controls/TextBlockEx/Generic.xaml`。
 
-### MainViewModel.cs
+### PointRow.cs
+
+```csharp
+namespace Snet.Iot.Daq.viewModel;
+
+/// <summary>只暴露允许出现在表格中的技术字段，不包含连接参数。</summary>
+public sealed record PointRow(string SN, string Address);
+```
+
+### MonitorViewModel.cs
 
 ```csharp
 using CommunityToolkit.Mvvm.Input;
-using Snet.Windows.Core.mvvm;
-using System.Collections.ObjectModel;
-using Snet.Windows.Controls.property.core.DataAnnotations;
-using System.Windows.Media;
+using Snet.Iot.Daq.Core.mvvm;
 
-namespace MyApp;
+namespace Snet.Iot.Daq.viewModel;
 
-public partial class MonitorViewModel : BindNotify
+/// <summary>43 个离线点位，用于验证筛选、末页和空结果。</summary>
+public sealed class MonitorViewModel : BindNotify
 {
-    // 属性通过表达式访问
-    public string DeviceName => GetProperty(() => DeviceName);
-    public bool IsConnected => GetProperty(() => IsConnected);
-    public int PageIndex { get => GetProperty(() => PageIndex); set => SetProperty(() => PageIndex, value); }
-    public int PageSize { get => GetProperty(() => PageSize); set => SetProperty(() => PageSize, value); }
-    public int Total { get => GetProperty(() => Total); set => SetProperty(() => Total, value); }
-    public Color LedColor => GetProperty(() => LedColor);
+    private readonly PointRow[] _source = Enumerable.Range(1, 43)
+        .Select(i => new PointRow($"P{i:D3}", $"DB5.DBD{1000 + (i - 1) * 4}")).ToArray();
+    private PointRow[] _matches = [];
+    private PointRow[] _rows = [];
+    private int _pageIndex = 1;
+    private int _loadedPage;
+    private string _filter = string.Empty;
 
-    public ObservableCollection<DeviceModel> Devices { get; } = new();
-    public DeviceSettings Settings => GetProperty(() => Settings);
-
-    // 初始化
+    /// <summary>先准备命令，再发布首页，避免首次绑定时执行空命令。</summary>
     public MonitorViewModel()
     {
-        SetProperty(() => DeviceName, "S7-1200-01");
-        SetProperty(() => PageSize, 20);
-        SetProperty(() => LedColor, Colors.Green);
-        SetProperty(() => Settings, new DeviceSettings());
+        Search = new RelayCommand(ApplyFilter);
+        PageIndexChanged = new RelayCommand<int>(LoadPage);
+        ApplyFilter();
     }
 
-    // 连接命令
-    [RelayCommand]
-    private async Task ConnectAsync()
+    /// <summary>离线面板的待确认输入，翻页仍使用上次确认的筛选结果。</summary>
+    public string Filter
     {
-        SetProperty(() => IsConnected, true, old =>
+        get => _filter;
+        set => SetProperty(ref _filter, value);
+    }
+
+    /// <summary>当前页快照，整页替换只发一次属性通知。</summary>
+    public PointRow[] Rows
+    {
+        get => _rows;
+        private set => SetProperty(ref _rows, value);
+    }
+
+    /// <summary>命中记录数，供分页条计算页数。</summary>
+    public int Total => _matches.Length;
+
+    /// <summary>每页最多显示的记录数。</summary>
+    public int PageSize => 20;
+
+    /// <summary>页码从 1 开始。控件回写页码时不在 setter 再次查询。</summary>
+    public int PageIndex
+    {
+        get => _pageIndex;
+        set => SetProperty(ref _pageIndex, value);
+    }
+
+    /// <summary>确认当前筛选并返回首页。</summary>
+    public IRelayCommand Search { get; }
+
+    /// <summary>接收 PageBarControl 传入的整数页码。</summary>
+    public IRelayCommand<int> PageIndexChanged { get; }
+
+    /// <summary>仅在确认时重建小样本索引，清空查询时恢复全部行。</summary>
+    private void ApplyFilter()
+    {
+        var query = Filter.Trim();
+        _matches = _source.Where(row => row.SN.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || row.Address.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+        _loadedPage = 0; // 即使仍在首页，筛选变化也需要重新取数。
+        OnPropertyChanged(nameof(Total));
+        LoadPage(1);
+    }
+
+    /// <summary>总数变小时旧页码也能落到有效页。</summary>
+    private void LoadPage(int page)
+    {
+        var target = Math.Clamp(page, 1, Math.Max(1, (Total + PageSize - 1) / PageSize));
+        if (_loadedPage != target)
         {
-            SetProperty(() => LedColor, Colors.Red);
-        });
-        await LoadDataAsync();
+            // 先记录本轮装载页，再通知控件，避免回写页码时重复切片。
+            _loadedPage = target;
+            Rows = _matches.Skip((target - 1) * PageSize).Take(PageSize).ToArray();
+        }
+        PageIndex = target;
     }
-
-    // 断开命令
-    [RelayCommand]
-    private void Disconnect()
-    {
-        SetProperty(() => IsConnected, false);
-        SetProperty(() => LedColor, Colors.Gray);
-    }
-
-    // 搜索命令
-    [RelayCommand]
-    private async Task SearchAsync(string keyword)
-    {
-        SetProperty(() => PageIndex, 1);
-        await LoadDataAsync(keyword);
-    }
-
-    private async Task LoadDataAsync(string? keyword = null)
-    {
-        // 模拟数据加载
-        await Task.Delay(500);
-        Devices.Clear();
-        for (int i = 0; i < PageSize; i++)
-            Devices.Add(new DeviceModel { Id = i + 1, Name = $"点位 {i + 1}" });
-        SetProperty(() => Total, 200);
-    }
-}
-
-public class DeviceModel
-{
-    public int Id { get; set; }
-    public string Name { get; set; } = "";
-}
-
-public class DeviceSettings
-{
-    [DisplayName("设备名称")]
-    [Category("基本信息")]
-    public string Name { get; set; } = "PLC-001";
-
-    [DisplayName("IP 地址")]
-    [Category("连接")]
-    public string Ip { get; set; } = "192.168.0.1";
-
-    [DisplayName("端口")]
-    [Category("连接")]
-    [Spinnable(1, 1, 0, 65535)]   // 4 参构造（smallChange, largeChange, minimum, maximum）
-    public int Port { get; set; } = 502;
-
-    [DisplayName("采样间隔")]
-    [Category("采集")]
-    [Slidable(100, 10000)]
-    public int Interval { get; set; } = 1000;
 }
 ```
 
-### MainWindow.xaml
+### 页面内容
 
 ```xml
-<snet:WindowBase
-    x:Class="MyApp.MainWindow"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:snet="https://snet.cn"
-    xmlns:wpfui="http://schemas.lepo.co/wpfui/2022/xaml"
-    xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
-    xmlns:local="clr-namespace:MyApp"
-    Title="{snet:Loc AppTitle}"
-    snet:ResxLocalizationProvider.DefaultAssembly="MyApp"
-    snet:ResxLocalizationProvider.DefaultDictionary="Language"
-    LanguageEnabled="True"
-    SkinEnabled="True"
-    Icon="/Icon.ico"
-    WindowStartupLocation="CenterScreen"
-    Height="700"
-    Width="1100">
-
-    <Grid Margin="10">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="auto" />
-            <RowDefinition />
-            <RowDefinition Height="auto" />
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="300" />
-        </Grid.ColumnDefinitions>
-
-        <!-- 顶部工具栏 -->
-        <StackPanel Grid.Row="0" Grid.ColumnSpan="2"
-                    Orientation="Horizontal" Margin="0,0,0,10">
-            <!-- 连接状态 LED -->
-            <snet:LedGaugeControl Width="24" Height="24"
-                Color="{Binding LedColor}" IsOn="{Binding IsConnected}"
-                VerticalAlignment="Center" Margin="5" />
-
-            <snet:TextBlockEx Text="{Binding DeviceName}" FontSize="16"
-                       VerticalAlignment="Center" Margin="10,0" />
-
-            <snet:ButtonControl
-                Content="{snet:Loc Connect}"
-                Command="{Binding ConnectCommand}"
-                Icon="{DynamicResource Connect}" Margin="5" />
-
-            <snet:ButtonControl
-                Content="{snet:Loc Disconnect}"
-                Command="{Binding DisconnectCommand}"
-                Icon="{DynamicResource Disconnect}" Margin="5" />
-
-            <snet:TextBoxEx Width="200" Margin="20,0,0,0"
-                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
-                <b:Interaction.Triggers>
-                    <b:EventTrigger EventName="TextChanged">
-                        <b:InvokeCommandAction
-                            Command="{Binding SearchCommand}"
-                            CommandParameter="{Binding Text, RelativeSource={RelativeSource AncestorType=snet:TextBoxEx}}" />
-                    </b:EventTrigger>
-                </b:Interaction.Triggers>
-            </snet:TextBoxEx>
-        </StackPanel>
-
-        <!-- 数据表格 -->
-        <snet:DataGrid Grid.Row="1" Grid.Column="0"
-                  ItemsSource="{Binding Devices}"
-                  AutoGenerateColumns="True" Margin="0,0,10,0" />
-
-        <!-- 右侧属性面板 -->
-        <Border Grid.Row="1" Grid.Column="1"
-                BorderBrush="{DynamicResource MaterialDesignBody}"
-                BorderThickness="1" CornerRadius="4">
-            <snet:PropertyControl BasicsData="{Binding Settings}" />
-        </Border>
-
-        <!-- 底部分页栏 -->
-        <snet:PageBarControl Grid.Row="2" Grid.ColumnSpan="2"
-            PageIndex="{Binding PageIndex, Mode=TwoWay}"
-            PageSize="{Binding PageSize, Mode=TwoWay}"
-            Total="{Binding Total, Mode=TwoWay}"
-            MaxDisplayedPageCount="7" Margin="0,10,0,0" />
-    </Grid>
-</snet:WindowBase>
+<Grid Margin="12">
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition />
+        <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,8">
+        <snet:ButtonControl DockPanel.Dock="Right" Margin="8,0,0,0"
+            Command="{Binding Search}" Content="{snet:Loc 查询}" />
+        <snet:TextBoxEx Text="{Binding Filter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+    </DockPanel>
+    <snet:DataGrid Grid.Row="1" ItemsSource="{Binding Rows, Mode=OneWay}"
+        AutoGenerateColumns="False" CanInsert="False" CanDelete="False"
+        CanCut="False" CanPaste="False" CanClear="False">
+        <snet:DataGrid.ColumnDefinitions>
+            <snet:ColumnDefinition PropertyName="SN" Header="SN" IsReadOnly="True" />
+            <snet:ColumnDefinition PropertyName="Address" Header="Address" IsReadOnly="True" />
+        </snet:DataGrid.ColumnDefinitions>
+    </snet:DataGrid>
+    <DockPanel Grid.Row="2" Margin="0,8,0,0">
+        <snet:TextBlockEx DockPanel.Dock="Left" VerticalAlignment="Center"
+            Text="{Binding Total, Mode=OneWay}" />
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Total}" Value="0">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <snet:PageBarControl PageIndex="{Binding PageIndex, Mode=TwoWay}"
+                Total="{Binding Total, Mode=OneWay}" PageSize="{Binding PageSize, Mode=OneWay}"
+                PageIndexChangedCommand="{Binding PageIndexChanged}" />
+        </Grid>
+    </DockPanel>
+</Grid>
 ```
 
----
+- 将页面的 `DataContext` 指向同一个 `MonitorViewModel`。列头在本例显示技术字段名，业务界面使用宿主的双语列头。此离线样例翻页使用上次确认的筛选。Daq 地址页翻页直接读取当前输入，接入时沿用宿主语义。Enter 查询和右键菜单见[地址页](daq-views.md)。
+- 初始 43 行、第 1 页 20 行。切第 3 页应为 P041 至 P043。输入 `p043` 并查询应回到第 1 页，仅剩 `DB5.DBD1168`。输入不存在的编号应显示 0、隐藏页码。清空并查询应恢复首页。
+- 大表使用 Daq 的分页查询和稳定排序，只拉当前页，避免为每次输入创建全量数组。实际接入前补上[旧请求失效判断](daq-backend.md)，采集回调不得逐点重建表格。

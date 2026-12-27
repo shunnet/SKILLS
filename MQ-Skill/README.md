@@ -1,9 +1,9 @@
 # MQ-Skill — Snet 消息中间件应用技能
 
-**版本:** 1.0.1.15
+**版本:** 1.0.1.16
 **作者:** Shun  
 **许可证:** MIT  
-**框架:** .NET 10.0
+**框架:** .NET 10 示例 · Daq `6ddb076` 宿主使用 .NET 11
 
 🌐 [中文 README](README.md) | [English README](README.en.md)
 
@@ -55,6 +55,10 @@ await mq.OffAsync();                             // 断开
 ```
 
 ## 与 DAQ 联动
+
+[转发标识、连接归属与速率](references/daq-forwarding.md)
+
+在 Daq 宿主中给项目地址绑定转发插件。下列注册表流程仅适用于独立框架的自动转发。
 
 `AddressMqParam` 配置 + `config/mq/*.Mq.Config.json` 配置文件注册实例 → DAQ 采集数据自动转发到中间件（详见 references/forwarding.md §7）。
 

@@ -1,9 +1,9 @@
 # DAQ-Skill — Industrial IoT Data Acquisition Skill
 
-**Version:** 1.0.1.20
+**Version:** 1.0.1.21
 **Author:** Shun  
 **License:** MIT  
-**Framework:** .NET 10.0
+**Framework:** .NET 10 examples · Daq `6ddb076` targets .NET 11
 
 🌐 [中文 README](README.md) | [English README](README.en.md)
 
@@ -98,6 +98,10 @@ A full-stack industrial IoT data acquisition library based on the [Snet](https:/
 | `Snet.Netty` | Client/Service | `Snet.Netty.client.NettyClientOperate.{SN}` |
 
 ## Data Forwarding Mechanism
+
+[Test reads and acquisition lifecycle](references/daq-host.md)
+
+In Daq, bind the MQ plugin to the project address. The following registry applies to standalone framework forwarding.
 
 ```
 Read/subscribe to get data

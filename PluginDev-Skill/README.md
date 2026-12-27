@@ -1,9 +1,9 @@
 # PluginDev-Skill — Snet Daq 插件开发契约（IDaq + IMq）
 
-**版本:** 1.0.2.16
+**版本:** 1.0.2.17
 **作者:** Shun  
 **许可证:** MIT  
-**框架:** .NET 10.0
+**框架:** .NET 10 示例 · Daq `6ddb076` 宿主使用 .NET 11
 
 🌐 [中文 README](README.md) | [English README](README.en.md)
 
@@ -131,13 +131,18 @@ IMq 插件：
 
 ## 打包与部署
 
-```bash
-dotnet publish -c Release -o ./publish
+[配置面板、插件发现与装载排障](references/host-integration.md)
+
+以下示例用于支持 `net11.0` 的插件，使用空输出目录，上传前按[打包说明](references/packaging.md)核对宿主依赖与 ZIP 层级。
+
+```powershell
+dotnet publish -c Release -f net11.0 -o ./publish
+if ($LASTEXITCODE -ne 0) { throw "Publish failed" }
 Compress-Archive -Path ./publish/* -DestinationPath MyPlugin.zip
 # → Daq 工具 → 插件设置 → 上传 ZIP
 ```
 
-> **MQ 插件部署后还需配置注册：** 在 Daq 工具运行目录创建 `config/mq/{命名空间}.{类名}.{SN}.Mq.Config.json`（内容 = Basics 的 JSON），MqOperate 自动加载（详见 references/mq-contract.md §8.6）。
+> Daq 中创建 MQ 插件配置，再给项目下的地址绑定转发目标。`config/mq/` 供独立框架的 `MqOperate` 注册使用。
 
 ## 参考实现
 

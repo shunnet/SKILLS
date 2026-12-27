@@ -1,6 +1,6 @@
 # WpfUI-Skill — Modern WPF UI Development Skill
 
-**Version:** 1.0.1.17
+**Version:** 1.0.1.18
 **Author:** Shun
 **License:** MIT
 
@@ -14,6 +14,9 @@ This skill requires `Snet.Windows.Controls` first, then `Wpf.Ui.Controls` only f
 
 ## ✨ Capabilities
 
+[WPF controls, binding and interaction](references/daq-views.md) · [C# commands and configuration](references/daq-backend.md) · [Offline example](references/monitor-panel.md) · [Shared graph](references/daq-graph.md)
+
+- 🧰 **WPF application logic** · Commands and paging, device lifecycle, configuration updates, batched logs and shared graphs
 - 🪟 `WindowBase` custom windows (title-bar buttons, DPI awareness, loading animation)
 - 🎨 Dark/light theme one-click switch (Material Design + Wpf.Ui)
 - 🌍 Chinese/English multi-language (`LocExtension` / `BLoc` markup extensions, runtime hot-switch)

@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.21 | 2026-12-28 | source_commit=Daq@6ddb076、Shunnet@fd195b3（包 26.357.1）/ 39722af，include_worktree=false。区分临时试读与常驻采集，补充回调、点位质量、重连及退出验收。版本号移入 `metadata.version`。 |
 | 1.0.1.20 | 2026-12-27 | source_commit=Shunnet@2473ebf、Daq@af4fb7d，include_worktree=true（仅 Shunnet 的 Snet/Snet.sln 增加 Deploy 工程，未作为运行时行为依据）。精确区分轮询通知、批量写入、WebAPI 与宿主转发，更新插件标识和配置提交规则。安装基线 26.357.1。 |
 | 1.0.1.19 | 2026-12-26 | source_commit=Shunnet@86a181d，include_worktree=false。补充分帧、批首重名和 Router 文本处理，校正 Modbus 与安川地址。安装基线仍为 26.357.1。 |
 | 1.0.1.18 | 2026-12-24 | source_commit=Shunnet@39e423a、Redis@b261076、Daq@00399d1、Debug@0cb2a18、WpfMUI@c17621f，include_worktree=false。更新 ADS 依赖和通信图谱速率归属，安装基线 26.357.1。 |

@@ -16,7 +16,7 @@
 
   <img src="https://img.shields.io/badge/.NET-10.0%2B-purple.svg"/>
   <img src="https://img.shields.io/badge/license-MIT-green"/>
-  <img src="https://img.shields.io/badge/version-1.0.2.16-blue"/>
+  <img src="https://img.shields.io/badge/version-1.0.2.17-blue"/>
   <img src="https://img.shields.io/badge/skills-4-orange"/>
   <img src="https://img.shields.io/github/stars/shunnet/SKILLS?style=social"/>
 
@@ -44,7 +44,12 @@
 | **🧩 PluginDev-Skill** | `PluginDev-Skill/` | ⚙️ Developing plugins — custom IDaq/IMq plugins for the Daq tool | "Develop a temperature/humidity sensor plugin — TCP sends 01 03 00 00 00 02, parse the response bytes" |
 | **🖥️ WpfUI-Skill** | `WpfUI-Skill/` | 🪟 UI development — WPF desktop applications | "Create a monitoring panel with dark theme, zh/en switching, LED status lights, and a property editor" |
 
+## Daq implementation guides
 
+- **WpfUI** · [WPF controls, binding and interaction](WpfUI-Skill/references/daq-views.md) · [C# commands and configuration](WpfUI-Skill/references/daq-backend.md) · [Offline example](WpfUI-Skill/references/monitor-panel.md) · [Shared graph](WpfUI-Skill/references/daq-graph.md)
+- **DAQ** · [Test reads and acquisition lifecycle](DAQ-Skill/references/daq-host.md)
+- **MQ** · [Forwarding identity, ownership and rates](MQ-Skill/references/daq-forwarding.md)
+- **PluginDev** · [Plugin discovery, configuration and loading](PluginDev-Skill/references/host-integration.md)
 
 ## 🔌 DAQ-Skill — Industrial IoT Data Acquisition
 
@@ -91,7 +96,7 @@ Help users use the Snet framework directly for message production and consumptio
 
 - 📨 **7 message middleware** — MQTT (Client/Broker/WebSocket), Kafka, RabbitMQ, RocketMQ, NetMQ, Netty, Redis
 - 🔗 **Unified IMq interface** — Produce/Consume/OnDataEventAsync with identical usage; switch middleware without changing business logic
-- 🔄 **DAQ integration** — `AddressMqParam` configuration + `config/mq/` registration, automatic forwarding of acquired data
+- 🔄 **DAQ integration** — Standalone applications use `AddressMqParam` and `config/mq/`. Daq uses the project’s forwarding bindings.
 - 🛠️ **Troubleshooting** — quick reference for ports/auth/ResponseType/instance registration issues
 
 ### 💬 Example Scenarios
@@ -127,7 +132,7 @@ Help users develop custom protocol plugins deployed to the [Snet.Iot.Daq](https:
 - 🔍 **Reflection invocation** — `ReflectionOperate` dynamically loads external DLLs, invokes methods, registers events
 - 📐 **Data class conventions** — Basics extends SCData (DAQ) / standalone class (MQ), ProtocolType enum, Attribute annotations
 - 🔄 **Core data chain** — `raw data → AddressHandler.ExecuteDispose → automatic type conversion + reflection parsing + MQ forwarding`
-- 📦 **Packaging & hot-swap** — ZIP → upload to the Daq tool → runtime load/unload (MQ plugins require `config/mq/` registration)
+- 📦 **Packaging & hot-swap** — ZIP → upload to the Daq tool → runtime load/unload, then bind the forwarding plugin in the project
 
 ### 🔑 Core Principles
 
@@ -164,6 +169,7 @@ Help users build modern desktop applications on the Snet WPF framework, covering
 - 🪟 **WindowBase window base class** — custom title bar, DPI awareness, loading animation, Win32 integration
 - 🎨 **Dark/light themes** — Material Design + Wpf.Ui dual engines, one-click switch, JSON persistence
 - 🌍 **Chinese/English multi-language** — `LocExtension` / `BLoc` XAML markup extensions, runtime hot-switch
+- 🧰 **WPF application logic** · Commands and paging, device lifecycle, configuration updates, batched logs and shared graphs
 - 🧩 **MVVM architecture** — `BindNotify` expression-based property class + `InjectionWpf` DI container + EventCommand
 - 🎛️ **6 built-in controls** — ButtonControl / ComboBoxControl / TextBoxControl / LedGaugeControl / PageBarControl / PropertyControl
 - 🔧 **PropertyGrid property editor** — 40+ annotations, categories/visibility/conditional enable/sliders/file pickers/color pickers

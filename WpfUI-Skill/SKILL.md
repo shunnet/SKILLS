@@ -1,20 +1,23 @@
 ---
 name: wpfui-skill
-description: 在 Snet WPF 项目中创建、修改或审查窗口、控件、MVVM、主题和多语言界面，遵循 Snet.Windows.Controls 与 Wpf.Ui 的控件选择规则。
-version: 1.0.1.17
+description: 在 Snet WPF 或 Snet.Iot.Daq 中开发、修改和审查 XAML 界面及 C# 后端，处理 Snet.Windows.Controls 与 Wpf.Ui 选型、主题与双语、MVVM 命令、配置同步、采集监控、日志和退出清理。
 metadata:
+  version: 1.0.1.18
   hermes:
     tags: [wpf, desktop, mvvm, ui, theme, localization, property-grid, drag-drop, dotnet]
-    related_skills: [daq-skill, plugindev-skill]
+    related_skills: [daq-skill, mq-skill, plugindev-skill]
     homepage: https://shunnet.top
 ---
 
 # 🖥️ WpfUI-Skill — WPF 现代化界面开发
 
-
 ## 🎯 用途
 
-帮助用户基于 Snet WPF 框架快速构建现代化桌面应用，涵盖窗口管理、MVVM 绑定、主题切换、多语言、内置控件、拖拽等完整能力。
+先查目标项目的规则、实际包版本、XAML 根元素、资源字典及 DataContext 来源。沿调用方追到命令、共享服务和释放点，再选下面的入口。
+
+- 新增页面、修复选择或分页，先看[页面实战](references/daq-views.md)，用[离线面板](references/monitor-panel.md)验证绑定。
+- 编写 WPF 后端、排查旧值回写或重复采集，按[命令与配置同步](references/daq-backend.md)检查对象归属和异步时序。卡顿、重复日志或关窗不退出，查[异常与日志](references/runtime.md)及[宿主生命周期](references/plugin-host.md)。
+- 直接调用现有驱动、消息组件、编写插件时，分别用 `daq-skill`、`mq-skill`、`plugindev-skill`。Daq 共享逻辑归 Core，界面技能不重写驱动。
 
 ## 控件选择规则（使用本技能时必须遵守）
 
@@ -77,6 +80,7 @@ xmlns:h="clr-namespace:Snet.Windows.Controls.handler;assembly=Snet.Windows.Contr
 - [§16–17 异常处理和日志](references/runtime.md)
 - [§18–21 文件对话框、FFmpeg、SVG、OPC UA](references/tools.md)
 - [§22–23 应用架构与插件热插拔](references/plugin-host.md)
+- [Daq 共享图谱、WebView2、速率和大规模时间线](references/daq-graph.md)
 - [§24–26 图表、系统监控与粒子效果](references/charts-monitoring.md)
 - [§27–29 单实例、控制台与地址解析](references/utilities.md)
 - [版本历史](references/history.md)

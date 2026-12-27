@@ -1,9 +1,9 @@
 # MQ-Skill — Snet Messaging Middleware Skill
 
-**Version:** 1.0.1.15
+**Version:** 1.0.1.16
 **Author:** Shun  
 **License:** MIT  
-**Framework:** .NET 10.0
+**Framework:** .NET 10 examples · Daq `6ddb076` targets .NET 11
 
 🌐 [中文 README](README.md) | [English README](README.en.md)
 
@@ -55,6 +55,10 @@ await mq.OffAsync();                             // disconnect
 ```
 
 ## DAQ Integration
+
+[Forwarding identity, ownership and rates](references/daq-forwarding.md)
+
+In Daq, bind the MQ plugin to the project address. The following registry applies to standalone framework forwarding.
 
 `AddressMqParam` configuration + `config/mq/*.Mq.Config.json` registration → DAQ-acquired data is automatically forwarded to the middleware (see references/forwarding.md §7).
 

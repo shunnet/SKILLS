@@ -85,34 +85,30 @@
 
 ```xml
 <snet:PageBarControl
+    PageSize="{Binding PageSize, Mode=OneWay}"
+    Total="{Binding Total, Mode=OneWay}"
     PageIndex="{Binding PageIndex, Mode=TwoWay}"
-    PageSize="{Binding PageSize, Mode=TwoWay}"
-    Total="{Binding TotalCount, Mode=TwoWay}"
+    PageIndexChangedCommand="{Binding PageIndexChanged}"
     MaxDisplayedPageCount="7" />
 ```
 
 | 属性 | 类型 | 默认值 | 说明 |
 |:---|:---|:---|:---|
 | `PageIndex` | `int` | `1` | 当前页码（1-based） |
-| `PageSize` | `int` | — | 每页条数 |
-| `Total` | `int` | — | 总条目数 |
+| `PageSize` | `int` | `0` | 每页条数，VM 需给正数，变更时重置到第 1 页 |
+| `Total` | `int` | `0` | 筛选后的总条目数 |
 | `MaxDisplayedPageCount` | `int` | `7` | 最大显示页码数 |
+| `PageIndexChangedCommand` / `PageSizeChangedCommand` | `ICommand` | `null` | 分别传入变更后的页码、每页条数（`int`） |
+
+下例在已有 VM 中使用 `CommunityToolkit.Mvvm.Input`。VM 提供可通知的 `PageIndex`（初值 1）、`Total`、固定的 `PageSize` 和加载方法 `Task LoadPageAsync(int page)`。首次加载由页面主动触发。
 
 ```csharp
-// ViewModel 中处理分页变更
-partial class MainViewModel : BindNotify
-{
-    public int PageIndex { get => GetProperty(() => PageIndex); set => SetProperty(() => PageIndex, value); }
-    public int PageSize { get => GetProperty(() => PageSize); set => SetProperty(() => PageSize, value); }
-    public int Total { get => GetProperty(() => Total); set => SetProperty(() => Total, value); }
-
-    // 页码变化命令
-    public ICommand PageChangedCommand => new RelayCommand<int>(async (page) =>
-    {
-        await LoadPageAsync(page);
-    });
-}
+private IAsyncRelayCommand? pageIndexChanged;
+public IAsyncRelayCommand PageIndexChanged =>
+    pageIndexChanged ??= new AsyncRelayCommand<int>(LoadPageAsync);
 ```
+
+同名路由事件 `PageIndexChanged`、`PageSizeChanged` 的参数为 `RoutedPropertyChangedEventArgs<int>`。事件和命令选择一处加载，避免重复查询。空结果与选中项恢复见 [Daq 页面实战](daq-views.md)。
 
 ### 编辑控件 — TextEditor / TextEditorControl（代码编辑器）
 

@@ -1,8 +1,8 @@
 ---
 name: plugindev-skill
 description: 为 Snet.Iot.Daq 新增、修改或审查 IDaq 和 IMq 插件，核对框架契约、生命周期、依赖兼容及宿主装载。
-version: 1.0.2.16
 metadata:
+  version: 1.0.2.17
   hermes:
     tags: [plugin-development, daq, iot, dotnet, contract, code-generation, mq, middleware]
     related_skills: [daq-skill, mq-skill]
@@ -33,12 +33,14 @@ BegOperateAsync直接完成，不主动检查取消；EndOperateAsync内部用Ca
 ## 使用与验收
 
 根据设备协议、SDK 和现有插件确定实现。保留抽象方法、数据标注、OperateResult 和项目的 BegOperateAsync、EndOperateAsync、状态判断与异常收尾。没有设备时继续实现、模拟及其他离线验证，单列实机缺口。
+WPF 参数面板核对 `PropertyControl` 与新建、旧配置转换两条路径。确认插件提供真正的公开无参构造，带默认值的单参数构造仍是有参构造。
 上传测试交付宿主兼容 ZIP。核对目标框架、共享依赖、程序集名称和注册路径。在隔离目录用 DAQ 真实装载器验证解压、插件发现和加载。分别说明打包、装载、Web 上传及通信结果，不把打包成功当成加载成功。
 
 优先复用已有信息。只集中询问影响目标、契约或授权的缺失项。安装示例中的版本为验证基线，现有项目按实际引用和宿主兼容性选择。
 
 ## 按需查阅
 
+- [Daq 宿主 · 配置面板、插件发现与装载排障](references/host-integration.md)
 - [宿主与依赖版本](references/packages.md)
 - [设备与协议参数](references/inputs.md)
 - [§1 继承链](references/inheritance.md)

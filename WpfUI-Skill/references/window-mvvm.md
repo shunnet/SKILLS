@@ -191,5 +191,5 @@ protected override void OnStartup(StartupEventArgs e)
 ### 当前源码的窗口与日志收尾
 
 - WpfMUI@be5a4a2 支持窗口显示后双向切换标题栏选项。动画时间须非负，重启、停止、关闭都应结束旧的等待任务。
-- `UiMessageHandler` 运行期间调用 `ShowAsync` 入队。`ClearAsync` 会隔离已派发的旧批次，切换实例时先等待 `StopAsync` 排空，再启动下一轮。`Dispose()` 发起释放，需要确定收尾完成时等待 `DisposeAsync()`。在 UI 线程不要同步阻塞等待停止。
+- WpfMUI `be5a4a2` 的 `UiMessageHandler` 运行期间调用 `ShowAsync` 入队。`ClearAsync` 会隔离已派发的旧批次，切换实例时先等待 `StopAsync` 排空，再启动下一轮。`Dispose()` 发起释放，需要确定收尾完成时等待 `DisposeAsync()`。在 UI 线程不要同步阻塞等待停止。使用 26.357.1 时见[日志版本差异](runtime.md)。
 - Debug 关闭一项、其他项、全部页签复用异步关闭流程，窗口退出要等待页签释放。OPC UA 断开后及时清空树并丢弃迟到结果。Daq 的插件配置弹窗必须校验打开时的版本和当前引用状态，保存失败不能把尚未写入的修改发布到列表和运行时。

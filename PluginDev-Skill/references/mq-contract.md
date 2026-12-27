@@ -603,9 +603,9 @@ Compress-Archive -Path ./publish/* -DestinationPath MyMqPlugin.zip
 # → Daq 工具 → 插件设置 → 上传 ZIP
 ```
 
-**部署后配置注册（关键！）：**
+**部署后配置注册**
 
-> MQ 插件的实例**不是**由用户代码 `new` 创建，而是由 Daq 工具读取 **`config/mq/` 目录下的配置文件**自动加载（`MqOperate` 监听目录，`pluginOperate.CreateAsync<IMq>(..., PluginType.Mq)` 创建，见 Snet.Core/mq/MqOperate.Monitor.cs:315）。这也是 `AddressMqParam.ISns` 自动转发的匹配前提（详见 DAQ-Skill §1.1）。
+> DAQ 的 WPF 和 Web 宿主按 `PluginList.json` 加载程序集，按 `PluginConfig.json` 恢复配置。通过插件设置新增配置并绑定到项目地址后，设备运行时使用 `MqHandler.CreateScoped`，首次操作时按类名和参数创建连接。只复制单个参数文件无法补齐清单和项目绑定，见 [宿主联调](host-integration.md)。
 
 ```json
 // config/mq/{完整命名空间}.{类名}.{SN}.Mq.Config.json
@@ -617,7 +617,7 @@ Compress-Archive -Path ./publish/* -DestinationPath MyMqPlugin.zip
 }
 ```
 
-配置文件内容 = Basics 的 JSON 序列化（属性名与 Basics 一致）。文件放入 Daq 工具运行目录的 `config/mq/` 后自动加载并启动；修改文件热更新。
+参数文件保存 `Basics` 的 JSON。单独使用 `Snet.Core.mq.MqOperate` 时，按 `MqData.LibFolder` 和 `LibConfigFolder` 检索插件及配置，默认在程序目录的 `lib/mq` 和 `config/mq`。`26.357.1` 的 `MqOperate.Monitor.cs` 初次扫描按 `ConfigFormat` 匹配，新增或变更事件从文件名取首个包含 `Operate` 的点分段作为类名。分别验证首次启动与监听更新。
 
 ### 8.7 IMq 插件开发实战要点（踩坑提炼）
 

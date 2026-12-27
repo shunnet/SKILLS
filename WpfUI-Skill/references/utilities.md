@@ -1,25 +1,42 @@
 ## 🔒 第二十七章：单实例保护
 
-> **⚠️ Daq 应用代码，非 WpfMUI 库 API**（命名空间 `Snet.Iot.Daq.Handler`，源码 F:/Snet/Daq/Snet.Iot.Daq/handler/SingleInstanceHandler.cs）。基于命名 Mutex + NamedPipe 的单实例管理器，第二实例启动时自动激活已有窗口。
+Daq 宿主在 `Snet.Iot.Daq/handler/SingleInstanceHandler.cs` 实现单实例管理，命名空间为 `Snet.Iot.Daq.handler`。它用命名互斥量判重，再通过命名管道通知已有窗口。仅安装 WpfMUI 时需由应用提供这部分能力。
 
 ### SingleInstanceHandler
 
-```csharp
-// 构造函数 — 创建全局 Mutex 判重
-var single = new SingleInstanceHandler("MyApp", out bool isFirst);
+以下成员放在独立宿主的 `App` 内，引用 `Snet.Iot.Daq.handler`、`System.Windows`。`OnWakeup(string[] args)` 由宿主实现，涉及控件时切回 UI 线程。已有 Daq 工程直接复用原入口，不要创建第二个管理器。
 
-if (!isFirst)
+```csharp
+private SingleInstanceHandler? _singleInstance;
+
+/// <summary>在创建窗口及连接之前判重。返回 false 时启动入口立即结束。</summary>
+private bool TryStart(string[] args)
 {
-    // 第二实例：发送参数给第一实例，然后退出
-    single.SignalFirstInstance(new[] { "--file", "config.json" });
-    single.Dispose();
-    Application.Current.Shutdown(0);
-    return;
+    var single = new SingleInstanceHandler("MyApp", out bool isFirst);
+    if (!isFirst)
+    {
+        using (single)
+            single.SignalFirstInstance(args);
+        Shutdown(0);
+        return false;
+    }
+    _singleInstance = single;
+    single.SignalReceived += OnWakeup;
+    return true;
 }
 
-// 第一实例：监听管道消息
-single.SignalReceived += OnWakeup;
-single.RegisterMainWindow(mainWindow);
+/// <summary>主窗口调用 Show() 后再关联窗口句柄。</summary>
+private void AttachMainWindow(Window mainWindow) => _singleInstance?.RegisterMainWindow(mainWindow);
+
+/// <summary>退出时在取得互斥量的线程解除事件并释放实例。</summary>
+private void ReleaseSingleInstance()
+{
+    if (_singleInstance is not { } single)
+        return;
+    single.SignalReceived -= OnWakeup;
+    single.Dispose();
+    _singleInstance = null;
+}
 ```
 
 ### 技术实现
@@ -31,43 +48,9 @@ single.RegisterMainWindow(mainWindow);
 | `NamedPipeClientStream` | 向第一实例发送消息 |
 | `BringToFront()` | 恢复最小化、Show、Focus 三段激活 |
 
-### App.xaml.cs 完整集成
+### 入口与释放
 
-```csharp
-private void OnStartup(object sender, StartupEventArgs e)
-{
-    SingleInstance(e);                    // 判重
-    Init();                               // IOC / 数据库 / 插件
-    RegisterEvents();                     // 全局异常
-    IconsHandler.Loading("...");          // 图标
-
-    MainWindow window = InjectionWpf.Window<MainWindow, MainWindowModel>(true);
-    window.Show();
-    singleInstance.RegisterMainWindow(window); // Show() 之后注册 HWND
-}
-
-private void Init()
-{
-    // 注册 PropertyControl 单例到 IOC
-    var control = new PropertyControl { ButtonVisibility = Visibility.Visible };
-    InjectionWpf.AddService(s => s.AddSingleton(control));
-
-    // 初始化 SQLite 数据库
-    GlobalConfigModel.sqliteOperate.CreateTable<AddressModel>();
-
-    // 加载已安装插件并启动
-    var plugins = PluginHandlerCore.GetPluginUIConfig<...>(configPath) ?? new();
-    foreach (var plugin in plugins)
-        PluginHandlerCore.PluginOperate.InitPlugin(plugin.Path, interfaceName);
-
-    // 加载配置数据
-    PluginHandler.GetAllPlugin();
-    AddressHandler.GetAllAddress();
-    ProjectHandler.GetAllProject();
-}
-```
-
----
+Daq 在 `App` 中保存 `_singleInstance` 字段。首实例从启动到退出一直持有它，释放互斥量的线程必须与获取线程一致。次实例通知完成后直接退出，不能再打开数据库、初始化插件或启动服务。窗口 `Show()` 后才注册主窗口，真正退出时取消事件和释放实例。完整顺序见[应用架构](plugin-host.md)。
 
 ## 🏠 第二十八章：Console 控制台日志系统
 
@@ -75,132 +58,37 @@ Daq 内置的彩色标签日志控制台，通过正则匹配日志标签自动�
 
 ### 颜色标签映射
 
-```csharp
-// App.xaml.cs / App.EditModels（⚠️ 部分示例——Daq 实际约 79 条，含 On/Off/Read/Write/Send 等标签）
-private static List<EditModel> GetEditModels() =>
-[
-    new() { Name = "[ Info ]",                Color = "#4CAF50" },  // 绿色
-    new() { Name = "[ Error ]",               Color = "#F44336" },  // 红色
-    new() { Name = "异常",                    Color = "#F44336" },
-    new() { Name = "Exception",               Color = "#F44336" },
-    new() { Name = "[ Mq ]",                  Color = "#2196F3" },  // 蓝色
-    new() { Name = "[ Daq ]",                 Color = "#2196F3" },
-    new() { Name = "[ MqttService ]",         Color = "#2196F3" },
-    new() { Name = "[ OpcUaService ]",        Color = "#2196F3" },
-    new() { Name = "TRUE",                    Color = "#4CAF50" },
-    new() { Name = "FALSE",                   Color = "#F44336" },
-    new() { Name = ">",                       Color = "#FBC31D" },  // 黄色
-    new() { Name = "<",                       Color = "#FBC31D" },
-];
-```
+复用 `App.EditModels` 与 `view/Console.xaml.cs` 的 `EditHandler` 高亮规则。添加新标签时核对输出的空格、方括号、大小写，以及同一行内多条规则的优先级。翻译显示文字时保留稳定标识。渲染文本和高亮配置分开维护，避免每条消息创建一次规则集合。
 
 ### Console.xaml 控制台视图
 
-```xml
-<!-- 设备选择 + 日志输出 TextBox -->
-<snet:ComboBoxControl ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" />
-<snet:TextBoxEx Text="{Binding ConsoleOutput}"
-         AcceptsReturn="True" MoveFocusOnEnter="False" UpdateBindingOnEnter="False" IsReadOnly="True"
-         TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
-```
-
-### 事件绑定命令（EventCommand）
-
-`EventCommand` 是 `TriggerAction<DependencyObject>`（继承 Microsoft.Xaml.Behaviors.Wpf），**只能放在 `Interaction.Triggers` 的 `EventTrigger` 内**，不能作为属性赋值：
+在视图根元素声明 `xmlns:h="clr-namespace:Snet.Windows.Controls.handler;assembly=Snet.Windows.Controls"`。下例只显示快照。`Info` 由[日志处理器](runtime.md)更新，清空命令调用同一个处理器。
 
 ```xml
-<!-- ✅ 正确：用 Interaction.Triggers 包装（需 xmlns:b="http://schemas.microsoft.com/xaml/behaviors" + 安装 Microsoft.Xaml.Behaviors.Wpf 包） -->
-<snet:TextBoxEx Text="{Binding ConsoleOutput}" AcceptsReturn="True" MoveFocusOnEnter="False" UpdateBindingOnEnter="False">
-    <b:Interaction.Triggers>
-        <b:EventTrigger EventName="TextChanged">
-            <snet:EventCommand Command="{Binding TextChangedCommand}" />
-        </b:EventTrigger>
-    </b:Interaction.Triggers>
-</snet:TextBoxEx>
-<!-- ❌ 错误：TextChanged="{snet:EventCommand ...}" 属性写法 → XAML 解析失败 -->
+<snet:TextEditorControl IsReadOnly="True"
+    h:EditBindingHandler.EditText="{Binding Info, Mode=OneWay}" />
 ```
 
-### EditBindingHandler 双向绑定
-
-```
-// F:/Snet/WpfMUI/Snet.Windows.Controls/handler/EditBindingHandler.cs
-// TextEditor（内嵌 AvalonEdit）的文本双向绑定附加属性：
-//   h:EditBindingHandler.EditText="{Binding Code}"（BindsTwoWayByDefault）
-// 注意：该类与正则着色/FlowDocument 高亮无关；日志着色请用 TextEditor 的 Highlighting 机制。
-```
-
----
+- `EditText` 适配编辑器的文本。只读输出显式指定 `OneWay`，编辑脚本时再按保存策略配置双向绑定。不要把控件回写和消息回调都当成日志来源。
+- Daq 的 `view/Console.xaml.cs` 在文本变化时跟随末尾。需要支持回看时，更新前记下是否已在底部，只有原本跟随时才滚动，保留用户的选择和上滚位置。
+- 输出正常但颜色丢失时，再查编辑器的高亮设置、主题资源和实际消息标记。颜色只用于辅助，保留可读级别与时间。
 
 ## ⚙️ 第二十九章：地址字节级解析器
 
-`AddressSettings` 与 Daq 的自动组包（`DqaHandler`/`AddressAutoPackModel`，见下文）实现可视化的字节/位/编码/数据格式配置，支持自定义协议解析。
+### 地址从界面到驱动
 
-### 核心概念
+| 所在对象 | 读写的字段 | 常见混用 |
+| --- | --- | --- |
+| `DaqPluginOperateModel.ReadModel` | `Address`、`Type`、`Length`、`EncodingType` | WPF 地址编辑绑定 `Type`，不要绑定驱动结果中的字段名 |
+| `AddressModelCore` | `Index`、`Guid`、`AnotherName`、`Describe`、`Topic`、`SimplifyValue`、`ExpandParam`、`Time`、`IsSelected` | `Guid` 是跨项目引用的身份，`Address` 是读取键，`IsSelected` 表示界面勾选。`Convert()` 生成 `AddressDetails` |
+| `AddressSettingsModel` | `AddressConfig`、`AddressConfigSelectedItem`、`QueryContent`、`QueryAddress`、`AddAddress` | 行级 `Update` 和页面级 `AddAddress` 的绑定来源不同，见[查询和行选择](daq-views.md) |
 
-| 概念 | 说明 |
-|:---|:---|
-| **单地址** | 一个 `AddressDetails` 对应一个读取点位 |
-| **自动组包** | 离散地址智能合并为批量读取，减少通信开销 |
-| **字节解析** | `BytesHandler.TransformAsync` 根据 DataType/EncodingType/BitOffset 自动转换 |
-| **数据格式** | String / Int / Float / Bool / Byte[] 及各自数组类型共 20 种 |
+### 自动组包和手工字节解析
 
-### AddressModel 核心字段
-
-```csharp
-// F:/Snet/Daq/Snet.Iot.Daq.Core/data/AddressModelCore.cs
-// 继承 DaqPluginOperateModel.ReadModel（基类字段 Address/Type/Length/EncodingType）+ IAddressModel
-public class AddressModelCore : DaqPluginOperateModel.ReadModel, IAddressModel
-{
-    // 基类 ReadModel：Address(string) / Type(DataType) / Length(ushort) / EncodingType(EncodingType)
-    public int Index { get; set; }          // 序号（主键自增）
-    public string Guid { get; set; }        // 唯一标识
-    public string AnotherName { get; set; } // 别名
-    public string Describe { get; set; }    // 描述
-    public string Topic { get; set; }       // 数据传输主题
-    public bool SimplifyValue { get; set; } // 数据传输精简值
-    public string ExpandParam { get; set; } // 扩展参数
-    public DateTime Time { get; set; }      // 时间
-    public bool IsSelected { get; set; }    // UI 选中
-    // + Update / Revoke / Convert 等命令
-}
-```
-
-> **⚠️ 注意：** 字段名是 `Address` / `Type` / `Length` / `EncodingType`（基类），**没有** `SN` / `AddressName` / `DataType` / `AddressType` / `IsEnable` / `AddressMqParam` 属性。
-
-### 自动组包（Daq 应用侧）
-
-```csharp
-// Daq 的自动组包能力在 Snet.Iot.Daq.Core：
-//   - handler/DqaHandler.cs:341 — 批量订阅入口（autoPack 参数）
-//   - data/AddressAutoPackModel.cs — 组包模型
-// 底层组包算法本身由 Snet.Core 的 PackerHandler/PackerFactory 提供（见 DAQ-Skill §1.3）。
-// ⚠️ 不存在 AutoPackHandler 类——旧文档虚构，勿引用。
-```
-
-### AddressSettings 视图
-
-> **⚠️ 示意示例：** 绑定字段为 `AddressModelCore` 的真实基类字段（`Address`/`Type`/`Length`/`EncodingType` + 扩展 `AnotherName`/`Describe`/`IsSelected`），非真实 Daq 视图结构——Daq 的 `AddressSettings.xaml` 是 QueryContent/QueryAddress/AddAddress 等命令布局。
-
-```xml
-<!-- AddressSettings 示意 — 绑定 AddressModelCore 真实字段 -->
-<wpfui:Card>
-    <StackPanel>
-        <snet:TextBlockEx Text="地址配置" />
-        <snet:DataGrid ItemsSource="{Binding Addresses}" AutoGenerateColumns="False">
-            <snet:DataGrid.ColumnDefinitions>
-                <snet:ColumnDefinition Header="地址" PropertyName="Address" />
-                <snet:ColumnDefinition Header="类型" PropertyName="Type" />
-                <snet:ColumnDefinition Header="长度" PropertyName="Length" />
-                <snet:ColumnDefinition Header="编码" PropertyName="EncodingType" />
-                <snet:ColumnDefinition Header="选中" PropertyName="IsSelected" />
-            </snet:DataGrid.ColumnDefinitions>
-        </snet:DataGrid>
-        <snet:ButtonControl Content="添加地址" Command="{Binding AddAddressCommand}" />
-    </StackPanel>
-</wpfui:Card>
-```
-
----
+1. 配置面板编辑 `AddressAutoPackModel` 副本。`MaxByteLength` 默认 200 字节，`Format` 默认 `DataFormat.ABCD`，`IsStringReverseByteWord` 默认 false。确认后按驱动支持范围检查正数和上限。关闭自动组包时走现有的空配置路径。
+2. 由 `DqaHandler.SubscribeAsync` 检查支持并调用驱动 `PackerAsync`。设备依赖不同，不能仅凭存在该面板就判定驱动支持。组包后的物理请求和最终逻辑点分别核对。
+3. 对带字节扩展参数的结果，追踪 `ConsoleDeviceModel.TransformAndForwardAsync`。先用 `addressValue.ResultValue?.GetSource<byte[]>()` 取字节，复用 `BytesHandler.InstanceAsync(DeviceName)`，把字节、采样时间、`List<BytesModel>` 和字符串字反转选项交给 `TransformAsync`。以 `GetDetails` 取 `ConcurrentDictionary<string, AddressValue>`，缺字节或解包失败都应记录失败质量。
+4. 按结果键回查原始点位及转发绑定。用一包两点、不同主题、不同精简值验证独立性。再测坏长度、空值和字符串反转。要单独验证字节规则，查 `viewModel/HandlerModel.cs` 的导入、导出与编辑流程。收到 OPC UA 数据不能据此判定 MQ 也发送成功，两者分别取证。
 
 ## 🔗 相关链接
 

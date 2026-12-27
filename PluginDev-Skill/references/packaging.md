@@ -1,25 +1,45 @@
 ## 9. 打包为 Daq ZIP 插件
 
+从插件项目目录运行。以下以支持 `net11.0` 的项目为例，先对照目标宿主及插件的目标框架。Windows 专用插件按实际 TFM 调整，确认宿主兼容。交付前从新的输出目录核对根层 DLL、第三方依赖及共享契约。
+
 ```powershell
-dotnet publish -c Release -o ./publish
-Compress-Archive -Path ./publish/* -DestinationPath MyPlugin.zip
-# → Daq 工具 → 插件设置 → 上传 ZIP
+$root = Join-Path ([IO.Path]::GetTempPath()) ("snet-plugin-" + [Guid]::NewGuid().ToString("N"))
+$output = Join-Path $root 'publish'
+dotnet publish -c Release -f net11.0 -o $output
+if ($LASTEXITCODE -ne 0) { throw "Publish failed" }
+$zip = Join-Path $root 'MyPlugin.zip'
+Compress-Archive -Path (Join-Path $output '*') -DestinationPath $zip -ErrorAction Stop
+Write-Output $zip
 ```
 
-> **DAQ 插件**（第 1-7 章）与 **MQ 插件**（第 8 章）打包方式相同；MQ 插件部署后还需 `config/mq/` 配置文件注册（见 8.6）。
+> **DAQ 插件**（第 1-7 章）与 **MQ 插件**（第 8 章）打包方式相同。上传后在 DAQ 宿主中添加配置并绑定项目，见 [宿主联调](host-integration.md)。单独运行 `MqOperate` 的配置见 [§8.6](mq-contract.md)。
 
 > **部署检查**
 > - **DLL 命名**：程序集文件名必须为 `Snet.*.dll` 前缀（如 `Snet.MyPlugin.dll`），否则插件扫描不识别。
-> - **MQ 插件位置**：DLL 需在 `AppContext.BaseDirectory/lib/mq/` 目录（`config/mq/` 配置才能解析到程序集）。
+> - **安装位置**：DAQ 宿主将 ZIP 安装到当前数据根目录的 `lib/daq/<包名>` 或 `lib/mq/<包名>`，启动时按 `config/ui/PluginList.json` 加载。
 > - **单例池上限**：框架单例池硬上限 **255 实例**（`maxInstanceCount = byte.MaxValue`），超出抛异常。
 > - **IMq 插件无虚拟地址**：`MqAbstract` 不提供 `VirtualAddressManage`（VAM 仅 DAQ 插件可用）。
-> - **配置文件命名**：`config/mq/` 文件名必须含 `.Mq.Config.json` 且中间段含类名（`{命名空间}.{类名}.{SN}.Mq.Config.json`），解析失败会静默跳过。
+> - **配置文件命名**：沿用清单的 `ConfigFormat`，例如 `{命名空间}.{类名}.{SN}.Mq.Config.json`。参数里的 SN 可以含点，优先读参数原值。
 
 ---
 
 ### 隔离装载验收
 
-对来源可信的 ZIP，参考 Daq 的 PluginSettingsModel.cs。先用 PluginArchive.ExtractAsync 解压到独占的空暂存目录，再调用 PluginHandlerCore.ProbePluginAsync，传入暂存目录和预期接口全名。核对返回的插件类型、数量和依赖诊断，空结果视为探测失败。探测会构造实例并卸载临时上下文，不能隔离任意代码。不要覆盖正式注册或现场配置，结束时清理暂存目录。探测通过不代表已验证运行期注册、Web 上传或设备通信。
+只对可信 ZIP 运行。在已引用 `Snet.Iot.Daq.Core` 的隔离测试工程中使用下面的方法，引用 `System.IO`。`zip` 由测试夹具提供，`staging` 为当前测试独占的空目录，由夹具在 `finally` 里清理。`using Snet.Iot.Daq.Core.handler;` 提供两个宿主入口，`using Snet.Model.@interface;` 提供插件接口。若只期望某几个类，继续比较返回的 `Model` 与预期清单。
+
+```csharp
+/// <summary>验证压缩包能被宿主按指定插件类型发现，不写入正式注册表。</summary>
+static async Task VerifyPluginAsync(string zip, string staging, bool isMq, CancellationToken token)
+{
+    await PluginArchive.ExtractAsync(zip, staging, token);
+    var contract = isMq ? typeof(IMq) : typeof(IDaq);
+    var found = await PluginHandlerCore.ProbePluginAsync(staging, contract.FullName!, token);
+    if (found.Count == 0)
+        throw new InvalidDataException($"No implementation of {contract.Name} was found.");
+}
+```
+
+同步查看插件类型、数量和依赖诊断。探测会构造实例并卸载临时上下文，不能隔离任意代码。不要覆盖正式注册或现场配置，结束时清理暂存目录。探测通过不代表已验证运行期注册、Web 上传或设备通信。
 
 ### 装载与替换的边界
 

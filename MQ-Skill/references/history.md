@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.16 | 2026-12-28 | source_commit=Daq@6ddb076、Shunnet@fd195b3（包 26.357.1）/ 39722af，include_worktree=false。补充共享目标隔离、SN、精简值、转发统计和单设备回归。版本号移入 `metadata.version`。 |
 | 1.0.1.15 | 2026-12-27 | source_commit=Shunnet@2473ebf、Redis@e64f61a，include_worktree=true（Shunnet 的 Snet/Snet.sln，未涉及消息组件实现）。校正重连恢复、手动确认、订阅隔离、实例事件转发及 Streams 租约。 |
 | 1.0.1.14 | 2026-12-24 | source_commit=Shunnet@39e423a、Redis@b261076、Daq@00399d1、Debug@0cb2a18、WpfMUI@c17621f，include_worktree=false。Redis IMq 已发布，补充消费确认与重投限制，安装基线 26.357.1。 |
 | 1.0.1.13 | 2026-12-19 | source_commit=Shunnet@fd195b3、Redis@de85dbe、Daq@011c79f、WpfMUI@c17621f，include_worktree=false。区分 Redis 源码 IMq 与已发布包，更新 RabbitMQ.Client，安装基线 26.351.1。 |

@@ -1,9 +1,9 @@
 # DAQ-Skill — 工业物联网数据采集技能
 
-**版本:** 1.0.1.20
+**版本:** 1.0.1.21
 **作者:** Shun  
 **许可证:** MIT  
-**框架:** .NET 10.0
+**框架:** .NET 10 示例 · Daq `6ddb076` 宿主使用 .NET 11
 
 🌐 [中文 README](README.md) | [English README](README.en.md)
 
@@ -98,6 +98,10 @@
 | `Snet.Netty` | Client/Service | `Snet.Netty.client.NettyClientOperate.{SN}` |
 
 ## 数据转发机制
+
+[试读、订阅与停采](references/daq-host.md)
+
+在 Daq 宿主中给项目地址绑定转发插件。下列注册表流程仅适用于独立框架的自动转发。
 
 ```
 读取/订阅获取数据
