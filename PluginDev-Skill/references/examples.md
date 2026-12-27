@@ -11,7 +11,7 @@
 | `Snet.Opc` | TCP/COM | UA 二进制协议 / DA COM 调用 | OPC Foundation SDK |
 | `Snet.AllenBradley` | TCP/串口 | 发送 CIP/PCCC/DF1 帧 | Driver.PipeTcpNet |
 | `Snet.Freedom` | TCP/UDP/串口 | 发送自定义报文 → 偏移解析 | Driver.PipeTcpNet |
-| `Snet.DB` | 数据库 | 执行 SQL → JSON/Dapper | Dapper/SqlSugar |
+| `Snet.DB` | 数据库 | Dapper 查询后按点位类型转换。字符串会去掉双引号，严格 JSON 应从类型化查询结果序列化 | Dapper/SqlSugar |
 | `Snet.Sim` | 内存 | 虚拟地址随机/序列 | 无 |
 | `Snet.TEP` | TCP | 私有协议握手→认证→数据流 | 内置 TcpServiceOperate |
 | `Snet.PQDIF` | TCP/串口 | DLT645/DLT698/CJT188 帧 | Driver.PipeTcpNet |

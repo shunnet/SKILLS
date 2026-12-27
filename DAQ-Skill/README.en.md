@@ -1,6 +1,6 @@
 # DAQ-Skill — Industrial IoT Data Acquisition Skill
 
-**Version:** 1.0.1.22
+**Version:** 1.0.1.23
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10 examples · Daq `6ddb076` targets .NET 11

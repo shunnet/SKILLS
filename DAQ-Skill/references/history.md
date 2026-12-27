@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.23 | 2026-12-28 | source_commit=Shunnet@a9531c0，include_worktree=false。按驱动实际读长、连续分区和命令路由判断合批，区分 Cnet 默认值和 FastEnet，补充禁用与虚拟点占名规则，核实数据库文本转发与 SqlSugar 示例。对应当前源码，已核对稳定包 26.357.1 的差异。 |
 | 1.0.1.22 | 2026-12-28 | source_commit=Debug@006726b（页面与测试同 b3663a9），include_worktree=false。验证包 26.357.1。补充独立调试页的驱动工厂、参数归属、逐点质量、订阅释放与 Sim 读值示例，区分 OPC DA HTTP 两端配置。 |
 | 1.0.1.21 | 2026-12-28 | source_commit=Daq@6ddb076、Shunnet@fd195b3（包 26.357.1）/ 39722af，include_worktree=false。区分临时试读与常驻采集，补充回调、点位质量、重连及退出验收。版本号移入 `metadata.version`。 |
 | 1.0.1.20 | 2026-12-27 | source_commit=Shunnet@2473ebf、Daq@af4fb7d，include_worktree=true（仅 Shunnet 的 Snet/Snet.sln 增加 Deploy 工程，未作为运行时行为依据）。精确区分轮询通知、批量写入、WebAPI 与宿主转发，更新插件标识和配置提交规则。安装基线 26.357.1。 |
