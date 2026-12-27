@@ -70,6 +70,7 @@ var gifHandler = GifHandler.Instance();
 gifHandler.OnResponse = (line) =>
 {
     Console.WriteLine($"FFmpeg: {line}");
+    return Task.CompletedTask;
 };
 
 // 监听转换结束
@@ -85,16 +86,19 @@ gifHandler.OnEnd = (success) =>
 gifHandler.FFmpegTool = @"C:\Tools\ffmpeg.exe";
 
 // 执行转换
-gifHandler.RunConverter("input.mp4", "output.gif");
+using var cancellation = new CancellationTokenSource();
+bool ok = await gifHandler.RunConverterAsync("input.mp4", "output.gif", cancellation.Token);
 ```
+
+`RunConverterAsync` 不覆盖已有目标。缺少 FFmpeg、找不到输入或目标已存在时返回 false。操作取消会回收本次转换进程。每个独立页签要隔离进度和结束回调，避免覆盖共享实例上的委托。
 
 ### 转换参数
 
 ```csharp
 // 内部使用的 FFmpeg 命令（无需手动设置）：
-// ffmpeg -i "input.mp4" -filter_complex
+// ffmpeg -nostdin -n -i "input.mp4" -filter_complex
 //   "fps=25,split [a][b];[a] palettegen=stats_mode=diff [p];[b][p] paletteuse=dither=bayer"
-//   -y "output.gif"
+//   "<本轮临时文件>.gif"
 ```
 
 ---

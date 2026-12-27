@@ -79,7 +79,7 @@ DragControlsAnimate.SetSourceName(newControl, "myName");   // 附加属性：Sou
 dragAnimate.Remove(sourceControl);
 ```
 
-> **补充：** `DragControlsExcessiveAnimate` 是独立实现，不能假定拥有 `DragControlsAnimate` 的全部新行为。`DragControlsBase` 构造参数序为 `(Controls, LlayoutContainer, Move, DragSize, Rotate = false)`；`DragControlsHelper.Insert(uiElement, container, move, dragSize, rotate = false)` 与 `Find(uiElement)` 管理装饰器。当前 Animate 支持 Canvas.Left/Top 与 Grid.Margin；旋转后按局部轴缩放并固定对角锚点，尺寸约束 100..500，注意鼠标捕获释放。默认通过构造函数创建 UserControl 的独立内容树，不迁移原 UIElement；复制 IsOn/IsFlat/OffLightness 等标量。保留 TextBox 原生编辑菜单，手柄操作菜单单独管理。`DragControlsBase.SetRotation(double)` 是公共入口；Animate.Detach 只解绑语言监听，不等于完整注销全部拖拽源，仍需 Remove(source)。
+> **补充：** `DragControlsExcessiveAnimate` 是独立实现，不能假定拥有 `DragControlsAnimate` 的全部新行为。`DragControlsBase` 构造参数序为 `(Controls, LlayoutContainer, Move, DragSize, Rotate = false)`；`DragControlsHelper.Insert(uiElement, container, move, dragSize, rotate = false)` 与 `Find(uiElement)` 管理装饰器。当前 Animate 支持 Canvas.Left/Top 与 Grid.Margin；旋转后按局部轴缩放并固定对角锚点，当前源码中默认尺寸约束 10..500（晚于 26.357.1），注意鼠标捕获释放。默认通过构造函数创建 UserControl 的独立内容树，不迁移原 UIElement；复制 IsOn/IsFlat/OffLightness 等标量。保留 TextBox 原生编辑菜单，手柄操作菜单单独管理。`DragControlsBase.SetRotation(double)` 是公共入口；Animate.Detach 只解绑语言监听，不等于完整注销全部拖拽源，仍需 Remove(source)。
 
 ### DragControlsLayout — 布局持久化模型
 
@@ -275,3 +275,9 @@ private void OnExitApp(object sender, RoutedEventArgs e)
 > **代码方式（无 XAML）：** 也可用 `Snet.Windows.Controls.tray.NotifyIconService` 以纯代码注册托盘图标（设置 `Icon`/`TooltipText`/`ContextMenu` 后调用 `Register()`，退出时 `Unregister()`+`Dispose()`）。
 
 ---
+
+### 固定布局与托盘回收
+
+保存时读取 `DragControlsAnimate.IsPinned(copy)` 写入 `DragControlsLayoutItem.IsPinned`。恢复时先附加装饰器和菜单，再按标记调用 `PinCopy`。解除固定时恢复原有变换选项。保留文本框自身右键菜单，中心和旋转手柄才打开操作菜单。检查固定文本框仍可通过手柄解除固定。
+
+`NotifyIconService` 实现 `IDisposable`。窗口有句柄后再调用 `Register()`，检查返回值。关闭所有者时会释放钩子，服务持有方也要调用 `Dispose()`。更新菜单上下文时不要替换已有的绑定。

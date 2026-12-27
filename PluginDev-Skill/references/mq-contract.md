@@ -84,7 +84,7 @@ public override async Task<OperateResult> OnAsync(CancellationToken token = defa
     {
         var status = await GetStatusAsync(token);
         if (status.GetDetails(out string? message))
-            return await EndOperateAsync(false, message, token);  // 已连接，返回失败
+            return await EndOperateAsync(false, message, token: token);  // 已连接，返回失败
 
         // AI 自行实现：连接 Broker（创建生产者/消费者客户端）
 
@@ -119,7 +119,7 @@ public override async Task<OperateResult> OffAsync(bool hardClose = false, Cance
         {
             var status = await GetStatusAsync(token);
             if (!status.GetDetails(out string? message))
-                return await EndOperateAsync(false, message, token);
+                return await EndOperateAsync(false, message, token: token);
         }
 
         // 释放顺序：消费者 → 生产者 → 底层客户端
@@ -200,7 +200,7 @@ public override async Task<OperateResult> ProduceAsync(string topic, byte[] cont
     {
         var status = await GetStatusAsync(token);
         if (!status.GetDetails(out string? message))
-            return await EndOperateAsync(false, message, token);
+            return await EndOperateAsync(false, message, token: token);
 
         // AI 自行实现：向 topic 发布 content
 
@@ -235,7 +235,7 @@ public override async Task<OperateResult> ConsumeAsync(string topic, Cancellatio
     {
         var status = await GetStatusAsync(token);
         if (!status.GetDetails(out string? message))
-            return await EndOperateAsync(false, message, token);
+            return await EndOperateAsync(false, message, token: token);
 
         // AI 自行实现：订阅 topic，启动后台消费循环
         _ = Task.Run(async () =>
@@ -304,7 +304,7 @@ public override async Task<OperateResult> UnConsumeAsync(string topic, Cancellat
     {
         var status = await GetStatusAsync(token);
         if (!status.GetDetails(out string? message))
-            return await EndOperateAsync(false, message, token);
+            return await EndOperateAsync(false, message, token: token);
 
         consumeToken?.Cancel();
         consumer?.Dispose();
@@ -422,7 +422,7 @@ namespace XxxNamespace
             {
                 var status = await GetStatusAsync(token);
                 if (status.GetDetails(out string? message))
-                    return await EndOperateAsync(false, message, token);
+                    return await EndOperateAsync(false, message, token: token);
 
                 // 【AI 在此实现连接 Broker】
 
@@ -445,7 +445,7 @@ namespace XxxNamespace
                 {
                     var status = await GetStatusAsync(token);
                     if (!status.GetDetails(out string? message))
-                        return await EndOperateAsync(false, message, token);
+                        return await EndOperateAsync(false, message, token: token);
                 }
 
                 // ★ 尽力清理、不中断（§8.3.2）：每段独立 try/catch，异常只记录；先置空引用再释放
@@ -495,7 +495,7 @@ namespace XxxNamespace
             {
                 var status = await GetStatusAsync(token);
                 if (!status.GetDetails(out string? message))
-                    return await EndOperateAsync(false, message, token);
+                    return await EndOperateAsync(false, message, token: token);
 
                 // 【AI 在此实现：向 topic 发布 content】
 
@@ -514,7 +514,7 @@ namespace XxxNamespace
             {
                 var status = await GetStatusAsync(token);
                 if (!status.GetDetails(out string? message))
-                    return await EndOperateAsync(false, message, token);
+                    return await EndOperateAsync(false, message, token: token);
 
                 // ★ 幂等 + 懒创建 + 锁内复查（§8.3.5）：消费者在首个 ConsumeAsync 时创建；
                 // 已订阅返回失败；轮询任务仅首次启动
@@ -562,7 +562,7 @@ namespace XxxNamespace
             {
                 var status = await GetStatusAsync(token);
                 if (!status.GetDetails(out string? message))
-                    return await EndOperateAsync(false, message, token);
+                    return await EndOperateAsync(false, message, token: token);
 
                 // ★ 幂等 + 部分取消（§8.3.6）：先 Unsubscribe 再移除；仍有主题则保留消费者，无主题才销毁
                 bool success = true;

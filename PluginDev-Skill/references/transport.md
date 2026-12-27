@@ -87,7 +87,7 @@ public class MyPluginOperate : DaqAbstract<MyPluginOperate, MyPluginData.Basics>
     {
         await BegOperateAsync(token);
         var status = await GetStatusAsync(token);
-        if (!status.GetDetails(out var msg)) return await EndOperateAsync(false, msg, token);
+        if (!status.GetDetails(out var msg)) return await EndOperateAsync(false, msg, token: token);
 
         ConcurrentDictionary<string, AddressValue> param = new();
         foreach (var item in address.AddressArray)
@@ -112,7 +112,7 @@ public class MyPluginOperate : DaqAbstract<MyPluginOperate, MyPluginData.Basics>
         }
         return param.Count > 0
             ? await EndOperateAsync(true, resultData: param, token: token)
-            : await EndOperateAsync(false, "读取失败", token);
+            : await EndOperateAsync(false, "读取失败", token: token);
     }
 
     // WriteAsync / SubscribeAsync 同上模式
@@ -135,7 +135,7 @@ public override async Task<OperateResult> ReadAsync(Address address, Cancellatio
         BodyType = BType.Raw,               // 枚举只有 FormData/Raw/None，无 Json 值
         ContentType = "application/json",   // JSON 请求体用 Raw + 显式 ContentType
     }, token);
-    if (!result.Status) return await EndOperateAsync(false, result.Message, token);
+    if (!result.Status) return await EndOperateAsync(false, result.Message, token: token);
     string json = result.GetSource<string>();
     // AI 解析 JSON → ExecuteDispose
 }

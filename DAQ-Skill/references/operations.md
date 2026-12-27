@@ -24,7 +24,7 @@ LogHelper.Fatal("致命");
 ### 10.1 启动 WebAPI
 
 ```csharp
-using (var operate = await XxxOperate.InstanceAsync(config))
+await using (var operate = await XxxOperate.InstanceAsync(config))
 {
     await operate.OnAsync();
 
@@ -39,6 +39,8 @@ using (var operate = await XxxOperate.InstanceAsync(config))
 }
 ```
 
+`WAOnAsync` 只启动本实例的 HTTP 监听器。需要常驻时，保持 `operate` 存活至宿主停止，再等待 `WAOffAsync` 或释放实例。当前源码中重复启动会失败，启动过程中已被关闭也会返回失败。`WAStatusAsync` 反映监听器状态，设备连接另查 `GetStatusAsync`。请求取消令牌会传至驱动，驱动异常的详细信息留在本地。
+
 ### 10.2 WebAPI 接口
 
 | 接口 | 方法 | 说明 |
@@ -46,7 +48,7 @@ using (var operate = await XxxOperate.InstanceAsync(config))
 | `/api/on` | POST | 打开连接 |
 | `/api/off` | POST | 关闭连接 |
 | `/api/read` | POST | 读取数据（需传 Address JSON） |
-| `/api/write` | POST | 写入数据（需传 WriteModel JSON） |
+| `/api/write` | POST | 写入数据（JSON 对象以地址为键、`WriteModel` 为值） |
 | `/api/getstatus` | GET | 获取连接状态 |
 | `/api/switchlanguage` | POST | 切换中英文 |
 

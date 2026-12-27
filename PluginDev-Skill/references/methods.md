@@ -15,7 +15,7 @@
 |------|-----|
 | 返回类型 | `Task<OperateResult>` |
 | 状态检查 | 已连接则返回失败（与其它方法相反） |
-| 失败处理 | **必须在 catch 中调用 `await OffAsync(true, token)` 清理** |
+| 失败处理 | **必须在 catch 中调用 `await OffAsync(true, CancellationToken.None)` 清理** |
 | try/catch | **必须** |
 
 ```csharp
@@ -26,7 +26,7 @@ public override async Task<OperateResult> OnAsync(CancellationToken token = defa
     {
         var status = await GetStatusAsync(token);
         if (status.GetDetails(out string? message))
-            return await EndOperateAsync(false, message, token);  // 已连接，返回失败
+            return await EndOperateAsync(false, message, token: token);  // 已连接，返回失败
 
         // AI 自行决定如何连接（TCP、文件、HTTP...）
 
@@ -34,7 +34,7 @@ public override async Task<OperateResult> OnAsync(CancellationToken token = defa
     }
     catch (Exception ex)
     {
-        await OffAsync(true, token);   // ← 必须：失败时清理
+        await OffAsync(true, CancellationToken.None);   // ← 必须：失败时清理
         return await EndOperateAsync(false, ex.Message, exception: ex, token: token);
     }
 }
@@ -59,13 +59,13 @@ public override async Task<OperateResult> OffAsync(bool hardClose = false, Cance
         {
             var status = await GetStatusAsync(token);
             if (!status.GetDetails(out string? message))
-                return await EndOperateAsync(false, message, token);
+                return await EndOperateAsync(false, message, token: token);
         }
 
         // 释放顺序：订阅 → 虚拟地址 → 通信对象 → 日志
         if (subscribeOperate != null)
         {
-            await subscribeOperate.OffAsync(token);
+            await subscribeOperate.DisposeAsync();
             subscribeOperate = null;
         }
         VAM?.Dispose();
@@ -116,7 +116,7 @@ public override async Task<OperateResult> GetBaseObjectAsync(CancellationToken t
     await BegOperateAsync(token);
     var status = await GetStatusAsync(token);
     if (!status.GetDetails(out string? message))
-        return await EndOperateAsync(false, message, token);
+        return await EndOperateAsync(false, message, token: token);
 
     return await EndOperateAsync(true, resultData: /* 底层对象 */, token: token);
 }
@@ -142,10 +142,10 @@ public override async Task<OperateResult> ReadAsync(Address address, Cancellatio
     {
         var status = await GetStatusAsync(token);
         if (!status.GetDetails(out string? message))
-            return await EndOperateAsync(false, message, token);
+            return await EndOperateAsync(false, message, token: token);
 
         if (!address.CheckAddress())
-            return await EndOperateAsync(false, "存在无效点位数据，操作失败", token);
+            return await EndOperateAsync(false, "存在无效点位数据，操作失败", token: token);
 
         ConcurrentDictionary<string, AddressValue> param = new();
         foreach (var item in address.AddressArray)
@@ -175,7 +175,7 @@ public override async Task<OperateResult> ReadAsync(Address address, Cancellatio
         }
         return param.Count > 0
             ? await EndOperateAsync(true, resultData: param, token: token)
-            : await EndOperateAsync(false, "读取失败", token);
+            : await EndOperateAsync(false, "读取失败", token: token);
     }
     catch (Exception ex)
     {
@@ -204,7 +204,7 @@ public override async Task<OperateResult> WriteAsync(
     {
         var status = await GetStatusAsync(token);
         if (!status.GetDetails(out string? message))
-            return await EndOperateAsync(false, message, token);
+            return await EndOperateAsync(false, message, token: token);
 
         foreach (var (addressName, (value, encoding)) in values)
         {
@@ -228,6 +228,8 @@ public override async Task<OperateResult> WriteAsync(
 
 ### 2.7 SubscribeAsync(Address address) — 订阅数据
 
+下面展示轮询型驱动。`address.CheckAddress()` 是 `Snet.Core.extend` 中的扩展方法，初次订阅还应检查同一批次内的点位名是否重复。为每个驱动实例分配独立的订阅标识，串行化订阅、退订和停机时对实例字段的更新，避免重复注册回调。不要在读取委托或事件回调中等待同一把生命周期锁。`EndOperateAsync(bool, string?, object?, ...)` 第三个位置参数是结果对象，应显式写 `token: token`。
+
 | 约束 | 值 |
 |------|-----|
 | 返回类型 | `Task<OperateResult>` |
@@ -244,26 +246,35 @@ public override async Task<OperateResult> SubscribeAsync(Address address, Cancel
     {
         var status = await GetStatusAsync(token);
         if (!status.GetDetails(out string? message))
-            return await EndOperateAsync(false, message, token);
+            return await EndOperateAsync(false, message, token: token);
 
         if (!address.CheckAddress())
-            return await EndOperateAsync(false, "存在无效点位数据，操作失败", token);
+            return await EndOperateAsync(false, "存在无效点位数据，操作失败", token: token);
 
         // 创建 SubscribeOperate（必须传 SubscribeData.Basics + 绑定 FunctionAsync = ReadAsync）
         // SubscribeOperate 自带轮询（HandleInterval 周期调用 FunctionAsync），无需自写 Task.Run 循环！
+        if (subscribeOperate != null)
+            return await EndOperateAsync(await subscribeOperate.SubscribeAsync(address, token), token: token);
+
         subscribeOperate = await SubscribeOperate.InstanceAsync(new SubscribeData.Basics()
         {
-            Address = address,
+            Address = new Address(new List<AddressDetails>(address.AddressArray)),
             ChangeOut = basics.ChangeOut,
             FunctionAsync = ReadAsync,
             AllOut = basics.AllOut,
             HandleInterval = basics.HandleInterval,
             SN = basics.SN,
             TaskNumber = basics.TaskNumber
-        });
+        }, token);
         subscribeOperate.OnDataEventAsync += OnDataEventHandlerAsync;
         subscribeOperate.OnInfoEventAsync += OnInfoEventHandlerAsync;
-        return await EndOperateAsync(await subscribeOperate.OnAsync(token), token: token);
+        var started = await subscribeOperate.OnAsync(token);
+        if (!started.Status)
+        {
+            await subscribeOperate.DisposeAsync();
+            subscribeOperate = null;
+        }
+        return await EndOperateAsync(started, token: token);
     }
     catch (Exception ex)
     {
@@ -278,7 +289,7 @@ public override async Task<OperateResult> SubscribeAsync(Address address, Cancel
 |------|-----|
 | 返回类型 | `Task<OperateResult>` |
 | 前置检查 | GetStatusAsync |
-| 必须操作 | 取消 Token，关闭 SubscribeOperate |
+| 必须操作 | 按名称移除本次指定的点位，保留其他订阅。整轮停止放在关闭驱动时处理 |
 | try/catch | **必须** |
 
 ```csharp
@@ -289,14 +300,10 @@ public override async Task<OperateResult> UnSubscribeAsync(Address address, Canc
     {
         var status = await GetStatusAsync(token);
         if (!status.GetDetails(out string? message))
-            return await EndOperateAsync(false, message, token);
+            return await EndOperateAsync(false, message, token: token);
 
-        subscribeToken?.Cancel();
         if (subscribeOperate != null)
-        {
-            await subscribeOperate.OffAsync(token);
-            subscribeOperate = null;
-        }
+            return await EndOperateAsync(await subscribeOperate.UnSubscribeAsync(address, token), token: token);
         return await EndOperateAsync(true, token: token);
     }
     catch (Exception ex)

@@ -54,6 +54,8 @@ await pub.OffAsync();
 | `UModel` | `UseModel` | `PubModel` | `PubModel`=发布 / `SubModel`=订阅 |
 | `TimeOut` | `int` | `1000` | 超时(ms) |
 
-> **注意：** `ConsumeAsync` 要求 `UModel == SubModel`，否则返回"未使用订阅模式"；socket 类型在 `OnAsync` 时定型，事后改 UModel 不会重建 socket（消费路径空引用崩溃或静默收不到消息）——**角色切换需 `OffAsync` → 改 UModel → `OnAsync` 重建**，生产/消费建议各用一个实例。
+> 发布与订阅请使用两个独立实例，打开前确定 UModel。
 
 ---
+
+> **当前源码晚于 26.357.1。** 同一过滤器只登记一次。最后一个过滤器取消后，重新订阅使用新的接收通道，旧积压不会交给新订阅。单帧按原始正文交付，多帧取主题和正文并消费剩余帧。发布成功不代表订阅者已就绪。

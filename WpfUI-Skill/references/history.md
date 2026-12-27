@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.17 | 2026-12-27 | source_commit=WpfMUI@be5a4a2、Daq@af4fb7d、Debug@b3663a9，include_worktree=false。补充属性数组、窗口和消息队列生命周期、固定布局、托盘及两端配置刷新。安装基线 26.357.1。 |
 | 1.0.1.16 | 2026-12-24 | source_commit=Shunnet@39e423a、Redis@b261076、Daq@00399d1、Debug@0cb2a18、WpfMUI@c17621f，include_worktree=false。补充 Debug 独立页签、Redis 收发和图谱时间线，安装基线 26.357.1。 |
 | 1.0.1.15 | 2026-12-19 | source_commit=Shunnet@fd195b3、Redis@de85dbe、Daq@011c79f、WpfMUI@c17621f，include_worktree=false。同步双框架安装版本和通信图谱用法，安装基线 26.351.1。 |
 | 1.0.1.14 | 2026-12-15 | source_commit=Shunnet@5a00e73、Daq@d08ddac、WpfMUI@c17621f，include_worktree=true（Shunnet 的 Snet/Snet.Opc/Snet.Opc.csproj、Snet/Snet.DB/Snet.DB.csproj）。安装基线 26.342.1。更新依赖和 Daq 运行配置同步说明。 |

@@ -16,8 +16,8 @@
 | ~~`Off(true)` 未连接时仍报"未连接"~~（**已修复 26.250**） | ~~基类同步 `Off(bool)` 不透传 `hardClose`（MqAbstract.cs:34）~~——现同步版已透传 | 同步 `mq.Off(true)` 即可强制关闭，无需改用 `OffAsync` |
 | ~~`UpdateArgsAsync` 返回 Status=false~~（**已修复 26.250**） | ~~底层成功路径误用 `EndOperateAsync(false, "参数修改成功")`~~——现 CoreUnify.cs:882 返回 Status=true | 按 `Status` 判断即可，无需看 `GetDetails` 消息兜底 |
 | 运行期新增 config/mq 文件后 ISns 失效 | 热加载注册 key 多保留 `.Mq.Config` 后缀（MqOperate.Monitor.cs，已知缺陷）| 启动前放好配置文件；动态新增后重启（见 §7.1） |
-| 断线后收不到消息 | MQTT 自动重连 5 次（5/10/15/20/30 秒退避）后仍失败才 Off；但 CleanSession 丢订阅，**重连成功不自动恢复订阅** | 在「重连成功」信息事件回调里重新 `ConsumeAsync(topic)` |
-| 消费 handler 异常后消息丢失 | 异常只发 `OnInfoEventAsync`（不落盘）| 订阅 `OnInfoEventAsync` 并在 handler 内 try-catch |
+| MQTT 断线后收不到消息 | 当前源码首轮立即重连，随后 5/10/15/20 秒，按原 QoS 恢复订阅 | 检查被拒绝的主题和连接状态，避免对已恢复的订阅重复注册。 |
+| 处理失败后未重投 | 处理器吞掉异常或中间件不提供重投 | 核实投递语义。Kafka、手动确认 RabbitMQ、RocketMQ 需让处理器异常传给适配器。Redis Streams 需业务成功后再登记确认。 |
 | 实例重复创建 | 直接 new 绕过单例池 | 用 `await XxxOperate.InstanceAsync(config)` |
 
 ---

@@ -6,6 +6,8 @@
 
 ```csharp
 using Snet.Core.@abstract;
+using Snet.Core.extend;
+using System.Collections.Generic;
 using Snet.Core.handler;
 using Snet.Core.subscription;
 using Snet.Core.virtualAddress;
@@ -53,7 +55,6 @@ namespace XxxNamespace
         // ═══ 内部字段 ═══
         private SubscribeOperate? subscribeOperate;
         private VirtualAddressManage VAM = new();
-        private CancellationTokenSource? subscribeToken;
         private ProcessCacheOperate? cache;    // 按需：进程缓存
         private ReflectionOperate? reflect;    // 按需：反射
 
@@ -65,7 +66,7 @@ namespace XxxNamespace
             {
                 var status = await GetStatusAsync(token);
                 if (status.GetDetails(out string? message))
-                    return await EndOperateAsync(false, message, token);
+                    return await EndOperateAsync(false, message, token: token);
 
                 // 【AI 在此实现连接逻辑】
 
@@ -73,7 +74,7 @@ namespace XxxNamespace
             }
             catch (Exception ex)
             {
-                await OffAsync(true, token);
+                await OffAsync(true, CancellationToken.None);
                 return await EndOperateAsync(false, ex.Message, exception: ex, token: token);
             }
         }
@@ -88,13 +89,12 @@ namespace XxxNamespace
                 {
                     var status = await GetStatusAsync(token);
                     if (!status.GetDetails(out string? message))
-                        return await EndOperateAsync(false, message, token);
+                        return await EndOperateAsync(false, message, token: token);
                 }
 
-                subscribeToken?.Cancel(); subscribeToken?.Dispose();
                 if (subscribeOperate != null)
                 {
-                    await subscribeOperate.OffAsync(token);
+                    await subscribeOperate.DisposeAsync();
                     subscribeOperate = null;
                 }
                 VAM?.Dispose();
@@ -123,7 +123,7 @@ namespace XxxNamespace
             await BegOperateAsync(token);
             var status = await GetStatusAsync(token);
             if (!status.GetDetails(out string? message))
-                return await EndOperateAsync(false, message, token);
+                return await EndOperateAsync(false, message, token: token);
 
             return await EndOperateAsync(true, resultData: /* 【AI 返回底层对象】 */, token: token);
         }
@@ -136,10 +136,10 @@ namespace XxxNamespace
             {
                 var status = await GetStatusAsync(token);
                 if (!status.GetDetails(out string? message))
-                    return await EndOperateAsync(false, message, token);
+                    return await EndOperateAsync(false, message, token: token);
 
                 if (!address.CheckAddress())
-                    return await EndOperateAsync(false, "存在无效点位数据，操作失败", token);
+                    return await EndOperateAsync(false, "存在无效点位数据，操作失败", token: token);
 
                 ConcurrentDictionary<string, AddressValue> param = new();
                 foreach (var item in address.AddressArray)
@@ -170,7 +170,7 @@ namespace XxxNamespace
                 }
                 return param.Count > 0
                     ? await EndOperateAsync(true, resultData: param, token: token)
-                    : await EndOperateAsync(false, "读取失败", token);
+                    : await EndOperateAsync(false, "读取失败", token: token);
             }
             catch (Exception ex)
             {
@@ -188,7 +188,7 @@ namespace XxxNamespace
             {
                 var status = await GetStatusAsync(token);
                 if (!status.GetDetails(out string? message))
-                    return await EndOperateAsync(false, message, token);
+                    return await EndOperateAsync(false, message, token: token);
 
                 foreach (var (addressName, (value, encoding)) in values)
                 {
@@ -215,28 +215,37 @@ namespace XxxNamespace
             {
                 var status = await GetStatusAsync(token);
                 if (!status.GetDetails(out string? message))
-                    return await EndOperateAsync(false, message, token);
+                    return await EndOperateAsync(false, message, token: token);
 
                 if (!address.CheckAddress())
-                    return await EndOperateAsync(false, "存在无效点位数据，操作失败", token);
+                    return await EndOperateAsync(false, "存在无效点位数据，操作失败", token: token);
 
                 // 创建 SubscribeOperate（必须传 SubscribeData.Basics，并绑定 FunctionAsync = ReadAsync）
                 // SubscribeOperate 自带轮询循环（按 HandleInterval 周期调用 FunctionAsync），无需自写 Task.Run！
                 // 参考真实驱动：Snet.Siemens/SiemensOperate.cs:1963
+                if (subscribeOperate != null)
+                    return await EndOperateAsync(await subscribeOperate.SubscribeAsync(address, token), token: token);
+
                 subscribeOperate = await SubscribeOperate.InstanceAsync(new SubscribeData.Basics()
                 {
-                    Address = address,
+                    Address = new Address(new List<AddressDetails>(address.AddressArray)),
                     ChangeOut = basics.ChangeOut,
                     FunctionAsync = ReadAsync,          // ← 关键：把本插件的 ReadAsync 绑定为读取函数
                     AllOut = basics.AllOut,
                     HandleInterval = basics.HandleInterval,
                     SN = basics.SN,
                     TaskNumber = basics.TaskNumber
-                });
+                }, token);
                 // 订阅事件转发到本插件的数据/信息事件
                 subscribeOperate.OnDataEventAsync += OnDataEventHandlerAsync;
                 subscribeOperate.OnInfoEventAsync += OnInfoEventHandlerAsync;
-                return await EndOperateAsync(await subscribeOperate.OnAsync(token), token: token);
+                var started = await subscribeOperate.OnAsync(token);
+                if (!started.Status)
+                {
+                    await subscribeOperate.DisposeAsync();
+                    subscribeOperate = null;
+                }
+                return await EndOperateAsync(started, token: token);
             }
             catch (Exception ex)
             {
@@ -252,7 +261,7 @@ namespace XxxNamespace
             {
                 var status = await GetStatusAsync(token);
                 if (!status.GetDetails(out string? message))
-                    return await EndOperateAsync(false, message, token);
+                    return await EndOperateAsync(false, message, token: token);
 
                 if (subscribeOperate != null)
                 {

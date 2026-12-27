@@ -77,3 +77,5 @@ using (var service = await NettyServiceOperate.InstanceAsync(config))
 | `TaskNumber` | `int` | `5` | 并发消费任务数 |
 
 ---
+
+> **当前源码晚于 26.357.1。** 客户端在收包时记录订阅版本。退订再订阅同名主题，先前积压的帧不会进入新回调。接收队列满时通过信息事件报告，监控该事件并排查慢处理器。通道关闭会清除客户端连接和服务端路由，重连后重新订阅。

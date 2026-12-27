@@ -62,3 +62,5 @@ await mq.ConsumeAsync("my/topic");
 ## Redis 消息传输
 
 Snet.Redis 26.357.1 的 RedisOperate 实现 IMq，TransportMode 默认 PubSub。原生 Publish 和 Subscribe 仍走频道。Streams 要求 Redis 6.2+，使用稳定 SN，消费组内共享任务。在回调内用 GetStreamMessageId 取得业务 ID，持久化幂等结果后调用 Acknowledge。ProduceStreamAsync 重试沿用同主题、同 ID 和相同字节。本机待发落盘也可返回成功，不能据此判定消费完成。详见 [消费组与恢复](https://docs.snet.cn/redis/streams)。
+
+晚于 `26.357.1` 的源码新增 `GetStreamLeaseToken(e)`。把令牌传给耗时业务，提交前检查取消，失败或超时时令 `e.Status = false`。处理租期取 `StreamClaimIdleMs`（60000）与 `StreamLeaseProtectionMs`（30000）的较大值。失权后 `StreamTakeoverGraceMs`（15000）与 `StreamCallbackGuardMs`（30000）只保护退出过程，不延长确认资格。时间单位均为毫秒。忽略取消仍可能并发重投，务必按业务 ID 幂等。

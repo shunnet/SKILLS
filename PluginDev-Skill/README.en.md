@@ -1,6 +1,6 @@
 # PluginDev-Skill — Snet Daq Plugin Development Contract (IDaq + IMq)
 
-**Version:** 1.0.2.15
+**Version:** 1.0.2.16
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10.0

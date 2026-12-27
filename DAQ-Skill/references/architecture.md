@@ -46,7 +46,7 @@
 > **替代方案：** 若不想用配置文件，可放弃自动转发，在订阅数据事件 `OnDataEventAsync` 中手动调用 `mqClient.ProduceAsync(topic, content)`（此时 MQ 实例用 `new` + `OnAsync` 即可）。
 
 > **📌 转发时序说明（重要）：**
-> - **"订阅"是轮询不是推送**：`SubscribeOperate` 按 `HandleInterval`（默认 1000ms）周期调用 `ReadAsync` → `ExecuteDispose` → **Quality 为 Normal/ParseUnknown 时 Produce**（与 `ChangeOut` 无关——`ChangeOut` 只 gate `OnDataEvent` 事件，不 gate MQ 转发）。默认配置下 MQTT 每 1 秒收到全量值，无论数据是否变化；**异常质量（Exception/DataTypeError/ParseError）的点不会转发**。
+> - 使用 `SubscribeOperate` 的驱动通过轮询读取。`HandleInterval` 从本轮处理结束后计时，默认 1000 ms，慢读取和慢回调会拉长实际间隔。使用 `AddressHandler` 自动转发的读取路径对 Normal 或 ParseUnknown 质量的数据触发异步生产，`ChangeOut` 仅控制轮询通知。读取成功不保证消息已经送达。
 > - **`ReadAsync` 本身也会触发 MQ 转发**（`ExecuteDispose` 内 Produce）。先 Read 后 Subscribe 会产生重复转发——如需一次性读取，先移除 `AddressMqParam` 或改为手动 Produce。
 > - 如需"仅变化才发"，需在 `OnDataEventAsync` 中自行过滤（比较新旧值），或去掉 `AddressMqParam` 改手动 Produce。
 
@@ -108,9 +108,15 @@ if (!read.Status || !unpacked.Status) Console.WriteLine("读取/解包有失败�
 
 ### 订阅、写入与模型边界
 
-`SubscribeOperate` 只有一个读取循环；TaskNumber 是按区分大小写点位名分片的处理任务数，默认5、钳制1–256。同点队列顺序处理，组包同点只保留最新；每轮读取返回新集合和新AddressValue，不可原地修改上次结果。HandleInterval 从读结束后计时且至少1ms；Off最多等约5秒，不响应取消的读取可能仍运行。订阅批次重复名全部忽略并移除旧同名点，其他有效点仍加入；不修改调用者批次。
+`SubscribeOperate` 只有一个读取循环；TaskNumber 是按区分大小写点位名分片的处理任务数，默认5、钳制1–256。同点队列顺序处理，组包同点只保留最新；每轮读取返回新集合和新AddressValue，不可原地修改上次结果。HandleInterval 从读结束后计时且至少1ms；Off最多等约5秒，不响应取消的读取可能仍运行。订阅批次重复名全部忽略并移除旧同名点，其他有效点仍加入；传给 `SubscribeAsync` 的点表与内部列表相同时，当前源码先保留输入批次再更新订阅表。内部列表可被订阅、退订修改，驱动初始化应复制列表容器，避免污染调用方复用的点表。
 
 对象字典WriteAsync字符串用ASCII，WriteModel默认ANSI(936)；数字文本转型用InvariantCulture。AddressValueSimplify的L/Q/DT显式Protobuf默认值和内外Ts必写，保留0/Exception/None/零时间戳；Time.Ticks与UtcNow.Ticks需通信双方约定。OPC桥接新生命周期见本文OPC章节。
+
+**当前源码晚于 `26.357.1`。** 轮询读取必须返回成功的 `OperateResult`。空字典、空列表或 null 不触发数据事件，其他不支持的数据形状会限制错误报告频率。
+
+- 单个字典在 `ChangeOut=false` 时每轮通知。启用变化通知并设置 `AllOut=true` 时，点位键或值有变化就发送整份字典。`AllOut=false` 时只将本轮存在的新增或变化值送入有界队列。仅删除点位不会合成删除事件。
+- 字典列表启用变化通知后始终整表发送。比较时为每个当前字典寻找匹配旧字典，忽略列表顺序及旧列表多出的项，单纯删去一组可能没有通知。
+- `WriteAsync` 的 `WriteModel` 字典先按点位转换整批。空批次、空值、无效类型或数值溢出会使操作失败，转换未完成时不会调用驱动写入。`ByteArray` 可传十六进制文本或 JSON 数字数组，其他数组按声明的元素类型解析。转换期间及提交前检查取消令牌，驱动接手后能否回滚由设备协议决定。
 
 ### 1.4 克隆与参数更新（IClone / IArgs）
 

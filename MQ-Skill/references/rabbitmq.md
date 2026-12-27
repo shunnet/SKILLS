@@ -51,3 +51,5 @@ await rabbit.OffAsync();
 **Publish/Consume 参数：** `Topic`（主题）/ `Queue`（队列）/ `RoutingKey`（路由键）/ `Type`（交换机类型：`"direct"`/`"topic"`/`"fanout"`/`"headers"`，默认 `"topic"`）/ `Durable`/`Exclusive`/`AutoDelete`（队列属性）/ `AutoAck`（消费自动确认）。
 
 ---
+
+> **当前源码晚于 26.357.1。** 手动确认时每个消费者的预取上限为 128 条。处理异常且原通道可用时拒绝并重新入队。处理成功后只在原投递通道确认，ACK 失败通过信息事件报告，不再补发拒绝。自动恢复后的退订使用最新消费标签。回调内关闭会先摘除连接，等当前投递结束再释放资源。

@@ -82,7 +82,7 @@ using (var wsService = await MqttWebSocketServiceOperate.InstanceAsync(config))
 ```
 
 > **📌 WebSocket 连接路径：** `MqttWebSocketServiceData.Basics.Uri` 默认 `"shun"`，浏览器必须连 `ws://{IpAddress}:{WsPort}/{Uri}`（如 `ws://127.0.0.1:8866/shun`），连根路径会 404。
-> **⚠️ 单实例限制：** 该类配置为静态字段，多个实例会互相覆盖——一个进程内只能创建一个 WebSocket Broker。
+> 当前源码中 WebSocket 代理按实例配置认证和端口。为每个实例分配不同的 TCP 和 WebSocket 端口，两个端口均成功绑定后才算启动成功。
 
 ### 1.4 MQTT 配置速查
 
@@ -101,4 +101,8 @@ using (var wsService = await MqttWebSocketServiceOperate.InstanceAsync(config))
 
 ## MqOperate 编排边界
 
-此处区别于各中间件自己的IMq实现。`Snet.Core.mq.MqOperate` 按topic固定分片，TaskNumber默认5并钳制1–256，每分片容量max(256,65535/workers)。同topic按入队顺序处理，不保证跨topic全局顺序。满分片TryWrite失败会返回入队失败，ProduceAsync成功只表示入队。worker最多等初始化30秒；失败启动首个退避2秒、上限60秒；Remove查活动/失败容器并清理重试状态，Dispose丢弃残留队列。Watcher.Error只报告可能丢失事件，不承诺自动全量重扫。
+此处区别于各中间件自己的IMq实现。`Snet.Core.mq.MqOperate` 按topic固定分片，TaskNumber默认5并钳制1–256，每分片容量max(256,65535/workers)。同topic按入队顺序处理，不保证跨topic全局顺序。满分片TryWrite失败会返回入队失败，ProduceAsync成功只表示入队。worker最多等初始化30秒；启动返回失败后每秒扫描，连续失败再按 2、4、8 秒退避，上限 60 秒；Remove 从同一注册表移除实例并撤销异步转发，Dispose丢弃残留队列。Watcher.Error只报告可能丢失事件，不承诺自动全量重扫。
+
+管理器转发活动插件的异步数据事件，并保留原事件参数。入队时复制字节正文和实例列表。注意空列表在 ProduceAsync 中广播，在 ConsumeAsync、UnConsumeAsync 中不选中任何实例。
+
+> **当前源码晚于 26.357.1。** 客户端在意外断线后最多尝试 5 次，首次立即执行，后四次分别等待 5、10、15、20 秒。每次 CleanSession 重连后按原 QoS 恢复仍有效的订阅，同一连接只重试失败项。一个主题被拒绝不影响其他已恢复的主题。后台握手和单次恢复订阅各限时 10 秒。主动关闭会中断等待。

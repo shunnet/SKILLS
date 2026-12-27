@@ -89,7 +89,7 @@ public partial class MainWindow : Snet.Windows.Core.WindowBase
 - `FormattedTimeSpanParser.TryParse(string value, out TimeSpan result)` 对空白、整串不匹配、数字/TimeSpan 溢出返回 false（result 为默认值）；Parse 失败抛 FormatException，不再静默返回零。匹配允许首尾空白，仍采用 TimeSpan 构造的分量归一化语义。
 - `PasswordHelper` 附加到非 PasswordBox 时忽略；写回异常仍复位内部状态。其绑定值是明文 string。`DirectoryPicker` 的默认浏览对话框传入所属窗口；BrowseForFolderDialog 使用 Unicode 路径，任何结果都释放 PIDL，复用实例无 owner 时只清除由该实例设置的旧句柄。
 - `EditBindingHandler.EditTextProperty` 元数据默认 null，GetEditText 返回空串；空字符串初始源也会订阅文本变化并回写。字面量搜索的 ReplaceWith 保留 `$&`/`$$` 等替换语义和忽略大小写时实际匹配文字；FoldingMargin 删除过期行标记前不访问已删除行 Offset。
-- `TextBoxControl.Height` / `ComboBoxControl.Height` 是有意隐藏 FrameworkElement.Height 的独立依赖属性（默认 30）；它控制内部控件，真正布局高度需 SetValue(FrameworkElement.HeightProperty, value)。ButtonControl.Content 同样有意隐藏为 string。
+- `TextBoxControl.Height` / `ComboBoxControl.Height` 在当前源码中复用 FrameworkElement.HeightProperty（默认 30），直接设置 Height 即可参与外层布局。ButtonControl.Content 同样有意隐藏为 string。
 - `NotifyIcon` 的 FocusOnLeftClick、MenuOnRightClick、MenuFontSize（默认 14）运行时变更立即同步；Menu=null 清除旧菜单。NotifyIconService.Icon 更新即刷新；SetParentWindow 仅在真正 Closed 时释放，取消 Closing 后隐藏到托盘仍保留图标。
 - LED 的 `Range<T>` / `Range<T,U>` 本轮主要补充契约注释，Empty 显式初始化为 default，没有新增 LED 依赖属性。端点构造排序；零宽区间视为空，区间包含/交集按实现处理；标量 Contains 仍检查闭区间；`Range<T,U>(start,width)` 不排序负宽度结果。请勿把注释补全当作全新的算法。
 
@@ -187,3 +187,9 @@ protected override void OnStartup(StartupEventArgs e)
 ```
 
 ---
+
+### 当前源码的窗口与日志收尾
+
+- WpfMUI@be5a4a2 支持窗口显示后双向切换标题栏选项。动画时间须非负，重启、停止、关闭都应结束旧的等待任务。
+- `UiMessageHandler` 运行期间调用 `ShowAsync` 入队。`ClearAsync` 会隔离已派发的旧批次，切换实例时先等待 `StopAsync` 排空，再启动下一轮。`Dispose()` 发起释放，需要确定收尾完成时等待 `DisposeAsync()`。在 UI 线程不要同步阻塞等待停止。
+- Debug 关闭一项、其他项、全部页签复用异步关闭流程，窗口退出要等待页签释放。OPC UA 断开后及时清空树并丢弃迟到结果。Daq 的插件配置弹窗必须校验打开时的版本和当前引用状态，保存失败不能把尚未写入的修改发布到列表和运行时。

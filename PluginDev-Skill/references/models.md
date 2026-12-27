@@ -55,7 +55,7 @@ public class XxxData
 | `HandleInterval` | `int`（**`virtual`**） | 1000 | 订阅轮询间隔(ms)；**已改为 virtual 可被你的 Basics 覆写**（如数据库插件 override 为 10000 实现 10 秒采集一次） |
 | `ChangeOut` | `bool` | true | 仅变化时输出；true=只抛变化项，false=实时全量输出 |
 | `AllOut` | `bool` | false | 变化项与未变项一同抛出；当 ChangeOut 为 true 时生效，确保此批数据完整性 |
-| `TaskNumber` | `int` | 5 | 并行任务数，一个任务属于一个队列 |
+| `TaskNumber` | `int` | 5 | 按点位名分片的处理任务数，限制在 1 到 256。读取仍为单个循环 |
 
 **HandleInterval 重写示例（你的 Basics 中）：**
 ```csharp
@@ -81,6 +81,8 @@ public override int HandleInterval { get; set; } = 10000;  // 覆写默认 1000m
 
 ## 4. SubscribeOperate — 订阅管理
 
+下面的片段展示首次订阅和整轮释放，`token` 为调用方的取消令牌。先校验非空点表和区分大小写的唯一地址名。轮询器会修改自己的点位列表，传入独立的 `List<AddressDetails>`，保留调用者用于重新订阅的列表。不要复用上一轮的返回字典或原地修改已有的 `AddressValue`。
+
 由 `Snet.Core.subscription.SubscribeOperate` 提供：
 
 ```csharp
@@ -89,20 +91,26 @@ private SubscribeOperate? subscribeOperate;
 // 异步启动订阅时（⚠️ 必须传 SubscribeData.Basics 并绑定 FunctionAsync，不能传插件 Basics！）
 subscribeOperate = await SubscribeOperate.InstanceAsync(new SubscribeData.Basics()
 {
-    Address = address,
+    Address = new Address(new List<AddressDetails>(address.AddressArray)),
     ChangeOut = basics.ChangeOut,
     FunctionAsync = ReadAsync,       // 把插件的 ReadAsync 绑定为轮询读取函数
     AllOut = basics.AllOut,
     HandleInterval = basics.HandleInterval,
     SN = basics.SN,
     TaskNumber = basics.TaskNumber
-});
+}, token);
 subscribeOperate.OnDataEventAsync += OnDataEventHandlerAsync;
 subscribeOperate.OnInfoEventAsync += OnInfoEventHandlerAsync;
-await subscribeOperate.OnAsync();   // SubscribeOperate 自带轮询循环，无需自写 Task.Run
+var started = await subscribeOperate.OnAsync(token);
+if (!started.Status)
+{
+    await subscribeOperate.DisposeAsync();
+    subscribeOperate = null;
+    return;
+}
 
 // 停止订阅时
-subscribeOperate?.Off();
+if (subscribeOperate != null) await subscribeOperate.DisposeAsync();
 subscribeOperate = null;
 ```
 
@@ -131,3 +139,13 @@ if (VAM.IsVirtualAddress(addressName))
 ```
 
 ---
+
+### 变化判定与停止
+
+当前源码晚于 `26.357.1`。单字典先在轮询阶段比较。关闭 `ChangeOut` 时每轮通知，开启后按 `AllOut` 选择整字典或逐点变化。字典列表的变化通知始终返回整个列表，比较忽略顺序及旧列表多出的项。`SubscribeAsync` 收到重复名会移除旧同名点并忽略本批重复项，其他有效点仍能加入，返回失败并不等于全部未生效。
+
+只退订部分点位时调用 `UnSubscribeAsync(address, token)`，停止整轮时用 `OffAsync(hardClose: true, token: token)`，不再复用时等待 `DisposeAsync()`。读取委托必须响应自己的运行令牌。停机最多等待后台任务约 5 秒，超时不能说明外部 I/O 已停止。
+
+### 写入边界
+
+`DaqAbstract.WriteAsync` 的 `WriteModel` 字典重载先转换整批，再交给元组重载。任一转换失败都会返回对应点位的错误，驱动不会收到部分批次。数值使用固定区域性。`ByteArray` 字符串按十六进制处理，JSON 数组按字节解析。对象字典默认按 ASCII 构造元组。`/api/write` 请求体是以地址为键的 `WriteModel` 字典。
