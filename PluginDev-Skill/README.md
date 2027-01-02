@@ -1,6 +1,6 @@
 # PluginDev-Skill — Snet Daq 插件开发契约（IDaq + IMq）
 
-**版本:** 1.0.2.18
+**版本:** 1.0.2.19
 **作者:** Shun  
 **许可证:** MIT  
 **框架:** .NET 10 示例 · Daq `6ddb076` 宿主使用 .NET 11

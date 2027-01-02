@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.18 | 2027-01-02 | source_commit=Daq@949b93f，include_worktree=true（Daq 未提交清单见本轮 application-review.json）。按转发通路说明单目标顺序、连接探测退避和不确定送达处理。 补充单目标 UTF-8 字节与字符串回退。 |
 | 1.0.1.17 | 2026-12-28 | source_commit=Debug@006726b（页面与测试同 b3663a9）、Shunnet@a9531c0，include_worktree=false。验证包 26.357.1。补充独立调试页的消息生命周期和 MQTT 回环示例，区分保留消息、本轮回调与不同版本的 QoS 行为。 |
 | 1.0.1.16 | 2026-12-28 | source_commit=Daq@6ddb076、Shunnet@fd195b3（包 26.357.1）/ 39722af，include_worktree=false。补充共享目标隔离、SN、精简值、转发统计和单设备回归。版本号移入 `metadata.version`。 |
 | 1.0.1.15 | 2026-12-27 | source_commit=Shunnet@2473ebf、Redis@e64f61a，include_worktree=true（Shunnet 的 Snet/Snet.sln，未涉及消息组件实现）。校正重连恢复、手动确认、订阅隔离、实例事件转发及 Streams 租约。 |

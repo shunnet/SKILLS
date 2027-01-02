@@ -33,7 +33,13 @@
 
 - **连接与释放**。两端的状态验证会遍历配置，`StatusVerifyAsync` 在临时实例上调用 `OnAsync`。连 `DqaHandler.GetStatusAsync(guid)` 也会尝试打开连接，仅查看现有实例可用 `GetOpenedDaq(guid)`。单点测试走 `PluginHandlerCore.ExecuteTestAsync`，先查状态、按需打开，最后关闭并异步释放。用隔离配置和模拟端点验证从未打开、打开失败、重复关闭及关闭抛错后的清理。
 - **首批丢失或重连后重复上报**。`DqaHandler`、`MqHandler` 按传入的 Guid 绑定数据和信息事件，再查状态、按需打开。重连复用原委托，释放时解除。插件内部的 SDK 回调也应成对注册与解除。两端在 `SubscribeAsync` 前已准备消费队列，可用订阅返回前立即上报首批的模拟驱动验证。再测停止、重启、迟到回调及两个设备共用 MQ 配置时停掉其中一个。
-- **重连后控制台仍异常**。采集端 `OnInfoEventAsync` 经 `ConsoleDeviceModel` 和 `DeviceRuntime` 分别进入共享的 `CommunicationGraph.RecordInfo`。此版本用消息中的中文片段判断重连阶段。失败事件含“重连中”后，普通成功通知不能结束重连，需成功事件含“重连成功”。连续故障只计一次。插件恢复后再查逻辑点的 `Quality`，仍有坏点时可能显示告警或异常。该文本识别属于此宿主，消息中避免携带密钥和完整连接串。
+- **重连后控制台仍异常**。采集端 `OnInfoEventAsync` 经 `ConsoleDeviceModel` 和 `DeviceRuntime` 分别进入共享的 `CommunicationGraph.RecordInfo`。Daq@949b93f 的失败事件可通过“重连中”“重连失败”“断线重连异常”、Failed to reconnect after disconnection 或 reconnected abnormally 识别重连。普通成功通知不能结束重连，成功事件需含“重连成功”或 reconnected successfully，英文匹配忽略大小写。连续故障只计一次。插件恢复后再查逻辑点的 `Quality`，仍有坏点时可能显示告警或异常。该文本识别属于此宿主，消息中避免携带密钥和完整连接串。
+
+#### Daq 949b93f 的批次回归
+
+用隔离插件让两个目标分别立即返回和延迟返回。核对 `ForwardingPipeline` 内同一逻辑点复用序列化结果，同一 `ForwardingLane` 保持顺序，另一目标可独立发送。让一个目标在发送途中报告断开，再让旧发送成功返回。下一次应重新核对连接，不能盲目重放前一条。可对照 `tests/ForwardingConnectionTests.cs`。
+
+采集插件应等待宿主的异步事件处理，允许队列满时出现背压。不要在持有插件内部锁时等待宿主回调。停采时检查在途发送先退出，释放后没有残留事件调用。手工扩展点与独立点同名时，核对前者仍走父点的主题和绑定。
 
 ### 12.4 探测、正式安装与回退
 

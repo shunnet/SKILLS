@@ -7,18 +7,18 @@
                      ↓
               AddressDetails.AddressMqParam
                      ↓
-              自动调用 mqOperate.Produce(Topic, Content, ISns)
+                调用 MqOperate.ProduceAsync(Topic, Content, ISns) 入队
                      ↓
-                所有匹配的 MQ 实例并发发送
+                后台按主题分队列，逐个检查目标状态并投递
 ```
 
-**框架自动完成转发，用户只需：**
-1. 启动 DAQ 并订阅地址
-2. **通过 `config/mq/` 配置文件注册 MQ 实例（关键前提！见下方说明）**
-3. 在 AddressDetails 中配置 AddressMqParam（指定 ISns、Topic、ContentFormat）
+**按以下顺序准备自动转发**
+1. 将 MQ 驱动和依赖放入 `lib/mq/`，通过 `config/mq/` 配置注册 MQ 实例。
+2. 在 `AddressDetails` 中设置 `AddressMqParam`，指定 `ISns`、`Topic` 和 `ContentFormat`。
+3. 确认目标实例已激活并连接，再启动 DAQ 并订阅地址。
 
 > **⚠️ 自动转发前提（重要）：**
-> 转发机制内部使用 `MqOperate` 的单例注册表（`MqOperate.InstanceIoc`），该注册表**只识别 `config/mq/` 目录下 `{完整命名空间}.{类名}.{SN}.Mq.Config.json` 配置文件加载的 MQ 实例**。用户代码中 `new MqttClientOperate(...)` + `OnAsync()` 创建的实例**不会注册进该表**——按此流程运行自动转发会报 "实例未找到"。
+> Shunnet@a9531c0 的 `MqOperate` 用私有 `_instances` 管理插件。定向投递通过 `TryGetActive` 查找目标，广播通过 `ActiveInstances()` 枚举活动实例，发送前还会检查连接状态。仅在用户代码中创建或连接 `MqttClientOperate` 不会把它注册到此处。
 >
 > **正确做法（两步缺一不可）：**
 >
@@ -41,7 +41,7 @@
 > ```
 > 定向转发请在启动前注册实例，并按实际注册键设置列表，例如 `AddressMqParam.ISns = new List<string> { "Snet.Mqtt.client.MqttClientOperate.mqtt-target" }`。空列表会广播。不同版本热加载的键可能含 .Mq.Config 后缀，须核对注册结果，不可仅凭入队成功推断送达。
 >
-> **失败排查提示：** 实例缺失时错误消息为"所有指定的实例均不存在"或"消息已入队，但有 N 个实例未找到"（Status=true）；该日志 `consoleShow:false`，控制台无输出——需查看 `logs/` 目录日志文件或订阅 `OnInfoEventAsync` 才能发现。
+> **失败排查**　定向目标全部缺失时入队失败。部分缺失且入队成功时 `Status=true`，返回值中仍包含缺失目标。检查 `ProduceAsync` 的结果与日志，另在消费端核实投递。广播会跳过无可用连接的实例。
 >
 > **替代方案：** 若不想用配置文件，可放弃自动转发，在订阅数据事件 `OnDataEventAsync` 中手动调用 `mqClient.ProduceAsync(topic, content)`（此时 MQ 实例用 `new` + `OnAsync` 即可）。
 

@@ -214,6 +214,8 @@ public override async Task<OperateResult> ProduceAsync(string topic, byte[] cont
 ```
 
 > **注意：** `ProduceAsync(string topic, string content, Encoding? encoding = null)` 是基类 `virtual` 方法，默认将字符串按指定编码（缺省 UTF-8）转字节后调用 byte[] 版——**无特殊需求时直接继承即可，无需覆写**。实际签名（MqAbstract.cs:54）为 `ProduceAsync(string topic, string content, Encoding? encoding = null, CancellationToken token = default)`，覆写时记得带上 token。
+
+Daq 宿主在单目标 UTF-8 发送前会确认字符串接口来自 SDK 的 `MqAbstract`，字节接口与它共享同一基类的虚方法定义。插件重写字符串入口、单独重实现接口或两端类型身份不同，均保留文本调用。用 `tests/ForwardingUtf8Tests.cs` 验证首发与后续帧、插件保留数组、精简字段和异常 JSON。
 >
 > **⚠️ 参考实现的状态检查不一致（以本规范为准）：** KafkaOperate.cs:290 的 `ProduceAsync` 直读 `IsOpen` 而非 `GetStatusAsync`（绕开状态语义），RocketMQ/MQTT 则走 `GetStatusAsync`——**请按 §8.7 第 1 条规范统一走 `GetStatusAsync`**。
 

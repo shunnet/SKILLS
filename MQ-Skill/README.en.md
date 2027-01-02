@@ -1,6 +1,6 @@
 # MQ-Skill — Snet Messaging Middleware Skill
 
-**Version:** 1.0.1.17
+**Version:** 1.0.1.18
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10 examples · Daq `6ddb076` targets .NET 11

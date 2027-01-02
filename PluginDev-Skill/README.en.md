@@ -1,6 +1,6 @@
 # PluginDev-Skill — Snet Daq Plugin Development Contract (IDaq + IMq)
 
-**Version:** 1.0.2.18
+**Version:** 1.0.2.19
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10 examples · Daq `6ddb076` targets .NET 11

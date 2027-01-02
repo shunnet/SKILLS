@@ -7,7 +7,7 @@
 | 负责什么 | 从哪里读 | 核对什么 |
 | --- | --- | --- |
 | 采集和连接状态 | `Snet.Iot.Daq.Core/graph/CommunicationGraph.cs` | `RecordInfo` 记录重连和内部异常，`RecordSample` 等记录逻辑点的最新结果与质量，`ObserveStatus` 判断恢复。一次普通成功通知不能覆盖仍失败的点位 |
-| 设备快照 | WPF 的 `ConsoleDeviceModel` 和 Web 的 `DeviceRuntime` | 每台设备产出 `GraphSnapshot()`。`CommunicationGraph.Dashboard` 接收初始选择 ID 与全体设备快照，保留切换所需信息，不传插件参数和连接字符串 |
+| 设备快照 | WPF 和 Web 共用 `GraphSession` | 首帧或拓扑变化发送完整设备数据，后续按设备顺序发送增量。核对序号、设备与目标数量，避免泄露插件参数 |
 | 展示与统计 | `Snet.Iot.Daq.Core/graph/communication.js` | 两端共享的布局、趋势、历史、告警、筛选和详情逻辑。用稳定标识区分角色与来源，名称只用于显示 |
 | 窗口和主题 | `Snet.Iot.Daq/view/DeviceGraphWindow.xaml.cs` | `WebView2` 加载嵌入脚本。`ready` 后发送主题、翻译字典和快照。最大化按当前显示器工作区，避免底部留下任务栏高度的空白 |
 | 浏览器弹窗 | `Snet.Iot.Daq.Web/Components/Shared/DeviceGraph.razor` | JS 模块创建视图，`PeriodicTimer` 每秒传入新快照。检查更新循环、取消、关闭和 JS 对象释放 |
@@ -21,6 +21,14 @@
 3. `NavigateToString` 只加载可信的内置页面。禁止额外导航与弹窗。核对 `about:blank` 来源，再处理 `ready`、`toggle` 和 `close`。动态名称、状态与标签通过 `PostWebMessageAsJson` 传递，页面按文本展示，避免拼入可执行脚本。
 4. 收到 `ready` 后才切换为每秒刷新。动画由显示层按采集节奏驱动，不能在每次点位回调里调度整个视图。颜色跟随外层真实主题，运行中也处理皮肤变化。
 5. 关闭时标记已关闭、停定时器、退订皮肤与消息事件并释放 `Surface`。Web 端取消循环并释放 JS 对象。验证打开即关、超时后关、连续开关和后台仍采集四种路径。
+
+## 图谱重新同步与托盘操作
+
+Daq 949b93f 使用 `GraphSession` 保留视图基线。首帧的 `devices` 建立拓扑，WPF 和 Web 随后通过 `NextDelta` 获取按拓扑下标排列的 `changes`。空变化帧仍推进采样时间。WebView 文档重新就绪或接收端缺少结构时调用 `Resync()` 请求完整帧，序号继续递增。验证刷新过程中重建设备、窗口重开及延迟确认，避免把旧确认应用到新视图。
+
+大图回归增加 `tests/communication-routes.test.cjs` 和 `tests/console-rendering.test.cjs`。密集连线按视口裁切，屏外指示灯恢复时使用当前动画相位。Web 最大化不透明对话框完全遮住控制台画布时可暂停底层绘制，采样与读数仍更新。核对滚动、缩放、关闭、恢复和普通半透明弹窗。
+
+WPF 托盘按 `TrayOperation` 区分启动未运行设备、停止运行设备和仅重启异常设备。用 `tests/TrayMenuTests.cs` 与 `tests/GraphSessionTests.cs` 覆盖菜单状态及帧更新，再实测明暗主题、双语、键盘导航和关闭重开。
 
 ## 避免“已连接但速率错误”
 

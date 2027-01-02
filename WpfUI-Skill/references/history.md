@@ -2,6 +2,8 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.21 | 2027-01-02 | source_commit=Daq@949b93f，include_worktree=true（Daq 未提交清单见本轮 application-review.json）。更新图谱全量与增量帧、重新同步和 WPF 托盘设备运维。 补充图谱视口及控制台绘制回归。 |
+| 1.0.1.20 | 2026-12-29 | source_commit=WpfMUI@be5a4a2，include_worktree=false。核实双目标框架和示例、测试的已提交配置，区分源码与安装包，明确只读审查的验证边界。 |
 | 1.0.1.19 | 2026-12-28 | source_commit=Debug@006726b（页面与测试同 b3663a9），include_worktree=false。验证包 26.357.1。从 Debug 提炼导航与多开、Snet 控件、属性编辑、异步命令和消息着色。补充 Sim 双模型窗口和全菜单回归。 |
 | 1.0.1.18 | 2026-12-28 | source_commit=Daq@6ddb076、WpfMUI@c17621f（包 26.357.1）/ be5a4a2，include_worktree=false。新增 Daq 控件选型、后端命令与配置同步实战，重写离线分页、消息快照和插件宿主示例。补充 WebView2 与 Web 共享图谱，使用 Daq@c185281 隔离复测。版本号移入 `metadata.version`。 |
 | 1.0.1.17 | 2026-12-27 | source_commit=WpfMUI@be5a4a2、Daq@af4fb7d、Debug@b3663a9，include_worktree=false。补充属性数组、窗口和消息队列生命周期、固定布局、托盘及两端配置刷新。安装基线 26.357.1。 |

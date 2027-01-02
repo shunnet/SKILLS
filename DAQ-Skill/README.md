@@ -1,6 +1,6 @@
 # DAQ-Skill — 工业物联网数据采集技能
 
-**版本:** 1.0.1.23
+**版本:** 1.0.1.25
 **作者:** Shun  
 **许可证:** MIT  
 **框架:** .NET 10 示例 · Daq `6ddb076` 宿主使用 .NET 11
@@ -108,16 +108,16 @@
 ```
 读取/订阅获取数据
   → AddressDetails.AddressMqParam 配置
-    → 框架自动调用 mqOperate.Produce(Topic, Content, ISns)
-      → 发送到指定 MQ 实例
+    → AddressHandler 调用 MqOperate.ProduceAsync(Topic, Content, ISns) 入队
+      → 后台按目标和连接状态投递
 ```
 
 **用户只需三步：**
 1. **通过 `config/mq/` 配置文件注册 MQ 实例**（⚠️ 关键前提，见下方说明）
 2. 在 `AddressDetails.AddressMqParam` 中配置 `ISns`（指向 MQ 的 SN）、`Topic`、`ContentFormat`
-3. 启动订阅 → 数据自动转发
+3. 启动订阅，核对入队、Broker 接收和消费端收值
 
-> **⚠️ 自动转发前提（重要）：** 转发机制只识别 `config/mq/` 目录下 `{完整命名空间}.{类名}.{SN}.Mq.Config.json` 配置文件加载的 MQ 实例（`MqOperate.InstanceIoc` 注册表）。用户代码 `new` 创建的实例不注册，转发会报 "实例未找到"。配置文件内容 = MQ Basics 的 JSON 序列化（详见 references/ §1.1 的 JSON 示例）。**替代方案：** 不用配置文件时，在订阅数据事件 `OnDataEventAsync` 中手动调用 `mqClient.ProduceAsync(topic, content)`。
+> **自动转发前提**　按[注册示例](references/architecture.md)在 `config/mq/` 提供 MQ Basics 配置，核对 `MqOperate` 已加载并启动目标实例。单独创建并连接客户端不会将它注册为自动转发目标。通过 `AddressHandler` 处理的点在质量为 `Normal` 或 `ParseUnknown` 时可触发转发，值不变也可能再次发送。`ChangeOut` 控制轮询通知。若在 `OnDataEventAsync` 中手动调用 `mqClient.ProduceAsync`，请移除该点的自动转发配置，避免重复投递。
 
 ## 关键注意事项
 

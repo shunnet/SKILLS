@@ -1,6 +1,6 @@
 # DAQ-Skill — Industrial IoT Data Acquisition Skill
 
-**Version:** 1.0.1.23
+**Version:** 1.0.1.25
 **Author:** Shun  
 **License:** MIT  
 **Framework:** .NET 10 examples · Daq `6ddb076` targets .NET 11
@@ -108,16 +108,16 @@ In Daq, bind the MQ plugin to the project address. The following registry applie
 ```
 Read/subscribe to get data
   → configure AddressDetails.AddressMqParam
-    → framework automatically calls mqOperate.Produce(Topic, Content, ISns)
-      → send to the designated MQ instance
+    → AddressHandler queues the message through MqOperate.ProduceAsync(Topic, Content, ISns)
+      → a worker checks each target and its connection before sending
 ```
 
 **The user only needs three steps:**
 1. **Register the MQ instance via a `config/mq/` config file** (⚠️ critical prerequisite, see below)
 2. Configure `ISns` (pointing to the MQ's SN), `Topic`, and `ContentFormat` in `AddressDetails.AddressMqParam`
-3. Start the subscription → data is forwarded automatically
+3. Start the subscription and verify queue admission, broker receipt and consumer delivery separately.
 
-> **⚠️ Automatic forwarding prerequisite (important):** the forwarding mechanism only recognizes MQ instances loaded from `{full namespace}.{class name}.{SN}.Mq.Config.json` files under `config/mq/` (the `MqOperate.InstanceIoc` registry). Instances created with `new` in user code are not registered, and forwarding fails with "instance not found". The config file content = JSON serialization of MQ Basics (see references/ §1.1 for JSON examples). **Alternative:** without a config file, manually call `mqClient.ProduceAsync(topic, content)` inside the subscription data event `OnDataEventAsync`.
+> **Automatic forwarding**　Follow the [registration example](references/architecture.md) to configure MQ Basics under `config/mq/`. Verify that `MqOperate` loaded and started the target. Creating and connecting a separate client does not register it for automatic forwarding. For points processed by `AddressHandler`, `Normal` and `ParseUnknown` readings can trigger forwarding even when the value is unchanged. `ChangeOut` controls polling notifications. If you call `mqClient.ProduceAsync` manually in `OnDataEventAsync`, remove that point’s automatic forwarding configuration to avoid duplicate delivery.
 
 ## Key Notes
 

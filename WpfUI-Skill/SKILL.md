@@ -2,7 +2,7 @@
 name: wpfui-skill
 description: 开发和审查 Snet WPF 界面与 C# 后端，适用于 Snet.Iot.Debug 和 Snet.Iot.Daq 的 Snet.Windows.Controls 与 Wpf.Ui 选型、主题与双语、多页签导航、属性编辑、BindNotify 命令、配置同步、采集监控、日志和退出清理。
 metadata:
-  version: 1.0.1.19
+  version: 1.0.1.21
   hermes:
     tags: [wpf, desktop, mvvm, ui, theme, localization, property-grid, drag-drop, dotnet]
     related_skills: [daq-skill, mq-skill, plugindev-skill]
@@ -64,7 +64,7 @@ xmlns:h="clr-namespace:Snet.Windows.Controls.handler;assembly=Snet.Windows.Contr
 ## 使用与验收
 
 已有项目沿用窗口基类、主题、国际化、ViewModel、控件和交互约定。局部修复保护相邻操作。仅在整体视觉方向或功能无法确定时集中确认。
-实际运行并验证目标交互、绑定、焦点、语言及主题切换。无法运行时说明原因和剩余验收。
+只读审查依据代码和现有证据报告问题及未验项，跳过构建、启动和截图。修改后实际验证目标交互、绑定、焦点、语言及主题切换。无法运行时说明原因和剩余验收。
 
 优先复用已有信息。只集中询问影响目标、契约或授权的缺失项。安装示例中的版本为验证基线，现有项目按实际引用和宿主兼容性选择。
 

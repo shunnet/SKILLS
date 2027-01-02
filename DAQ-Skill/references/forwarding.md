@@ -9,7 +9,7 @@ public class AddressMq
 {
     public string Topic { get; set; }           // MQTT/Kafka 主题（必填）
     public string? ContentFormat { get; set; }   // 内容格式化模板（{0}=点位值）
-    public List<string>? ISns { get; set; }     // 目标 MQ 实例 SN 列表（null=广播所有）
+    public List<string>? ISns { get; set; }     // 目标 MQ 实例 SN 列表（null 或空列表向活动实例广播）
 }
 ```
 
@@ -34,15 +34,15 @@ public class AddressMq
 | `{0}`（默认） | `123` |
 | `"值: {0}"` | `值: 123` |
 | `"DB1.0 = {0}"` | `DB1.0 = 123` |
-| `"{\"addr\":\"DB1.0\",\"val\":{0}}"` | `{"addr":"DB1.0","val":123}` |
+| `"{{\"addr\":\"DB1.0\",\"val\":{0}}}"` | `{"addr":"DB1.0","val":123}` |
 | `null` 或空 | 直接发送原始值的 ToString() |
 
 ### 3.4 两种转发模式
 
 | 模式 | ISns 值 | 效果 |
 |------|---------|------|
-| 指定转发 | `["Snet.Mqtt...broker1"]` | 只发给指定MQ实例 |
-| 广播模式 | `null` 或 `[]` | 发给所有已打开的MQ实例 |
+| 指定转发 | `["Snet.Mqtt...broker1"]` | 仅向指定的活动实例投递，发送前检查连接状态 |
+| 广播模式 | `null` 或 `[]` | 向 MqOperate 注册的活动实例广播，跳过状态检查失败的连接 |
 
 ---
 
@@ -55,6 +55,8 @@ public class AddressMq
 用 `PluginConfigModel.GetObjSn()` 取得显示标识。优先从参数 JSON 顶层读取 `SN`，字段名忽略大小写，允许字符串或数字。标识本身可带点号。旧配置缺少可用值才回退到文件名。改名时用 `GetConfigFileName` 保留命名空间和协议，不要全局替换旧标识。创建配置不覆盖同名文件。弹窗打开后若配置已变化，先重新加载。
 
 `MqHandler` 的点位发送测试与实际转发复用主题、编码和序列化规则。字典批量重载不接收设备路径前缀。批量发送限制并发，成功量逐条累加，一条失败就会使整批报告失败并中断连续在线计时。先核对失败明细，避免重复发送成功的点位。
+
+单点测试走字符串入口。批量转发时，单目标的已就绪 SDK 连接可以直接接收独占的 UTF-8 字节。多目标和自定义字符串协议沿用文本入口。以相同采样对照主题、编码和最终字节，不要根据调用重载判断报文内容是否一致。
 
 ## 通信图谱排查
 

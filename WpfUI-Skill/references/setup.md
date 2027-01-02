@@ -40,7 +40,7 @@ dotnet add package Snet.Windows.Core -v 26.357.1
 dotnet add package Snet.Windows.Controls -v 26.357.1
 ```
 
-当前工作树目标框架为 `net10.0-windows;net11.0-windows`，示例程序及测试为 net11；这是未提交源码配置，不用于断言旧安装基线包支持 net11。
+WpfMUI@be5a4a2 已提交的 `Snet.Windows.Core` 和 `Snet.Windows.Controls` 均以 `net10.0-windows;net11.0-windows` 为目标，示例与测试项目使用 `net11.0-windows`。安装包的框架支持范围请按对应版本的包内容核实。
 
 ### 当前源码依赖关系（Snet 内部使用 ProjectReference，不是发布包依赖证明）
 

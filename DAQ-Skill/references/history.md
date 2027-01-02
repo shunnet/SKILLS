@@ -2,6 +2,8 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.1.25 | 2027-01-02 | source_commit=Daq@949b93f，include_worktree=true（Daq 未提交清单见本轮 application-review.json）。补充共享采集队列的批次容量、配置切换、停采和内置服务排障。 区分点位测试和 UTF-8 批量转发。 |
+| 1.0.1.24 | 2026-12-29 | source_commit=Shunnet@a9531c0，include_worktree=false。按 AddressHandler 与 MqOperate 源码区分自动转发、变化通知、实例注册及入队和送达。 |
 | 1.0.1.23 | 2026-12-28 | source_commit=Shunnet@a9531c0，include_worktree=false。按驱动实际读长、连续分区和命令路由判断合批，区分 Cnet 默认值和 FastEnet，补充禁用与虚拟点占名规则，核实数据库文本转发与 SqlSugar 示例。对应当前源码，已核对稳定包 26.357.1 的差异。 |
 | 1.0.1.22 | 2026-12-28 | source_commit=Debug@006726b（页面与测试同 b3663a9），include_worktree=false。验证包 26.357.1。补充独立调试页的驱动工厂、参数归属、逐点质量、订阅释放与 Sim 读值示例，区分 OPC DA HTTP 两端配置。 |
 | 1.0.1.21 | 2026-12-28 | source_commit=Daq@6ddb076、Shunnet@fd195b3（包 26.357.1）/ 39722af，include_worktree=false。区分临时试读与常驻采集，补充回调、点位质量、重连及退出验收。版本号移入 `metadata.version`。 |

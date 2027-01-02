@@ -6,9 +6,9 @@
 
 **生成代码：**
 
-> **⚠️ 自动转发前提：** 下方代码中的 `AddressMqParam.ISns` 要生效，必须先创建 `config/mq/Snet.Mqtt.client.MqttClientOperate.mqtt-target.Mq.Config.json` 配置文件（内容见 §1.1 的 JSON 示例）**并把 MQ 驱动 DLL 放入 `lib/mq/`**，MqOperate 才会加载该实例。否则转发报 "实例未找到"——此时请改用下方步骤 4 事件中 `mqClient` 的手动 ProduceAsync（已给出示例代码）。
+> **自动转发前提**　按[注册示例](architecture.md)准备 `lib/mq/` 中的驱动和 `config/mq/Snet.Mqtt.client.MqttClientOperate.mqtt-target.Mq.Config.json`，核对目标实例已激活。自动转发时跳过步骤 1 和对应的关闭调用。改用手动转发时启用步骤 1，移除两处 `AddressMqParam`，在步骤 4 的质量判断内调用 `ProduceAsync`。
 
-> **📌 生成代码前，先创建项目并安装 NuGet 包（版本号到 nuget.org 查询）：**
+> **新建示例项目**　新增包时核实兼容版本，已有项目沿用实际引用。
 > ```bash
 > dotnet new console -n DaqDemo && cd DaqDemo
 > dotnet add package Snet.Siemens -v <最新版本>
@@ -16,7 +16,7 @@
 > ```
 > 只需安装驱动包 + MQ 包，其他库（Core/Model/Log/Utility）作为传递依赖自动引入。
 >
-> **📌 注意：** 控制台项目需要在 `Program.cs` 顶层使用 `await`，或包裹在 `static async Task Main()` 中。推荐使用 .NET 6.0+ 的顶级语句，直接在文件顶层使用 `await`。
+> 使用 .NET 10 或 11 目标框架。控制台示例采用顶级 `await`，也可放入 `static async Task Main()`。
 
 ```csharp
 using System.Collections.Concurrent;
@@ -35,10 +35,10 @@ LogHelper.Get().FolderName = "./logs";
 LogHelper.Get().ConsoleOut = true;
 #endregion
 
-#region 1. 启动 MQTT 客户端（转发目标）
+#region 1. 仅手动转发时启动独立 MQTT 客户端
 var mqConfig = new MqttClientData.Basics
 {
-    SN = "mqtt-target",              // 重要：设置 SN 用于 AddressMqParam.ISns 匹配
+    SN = "mqtt-target",              // 独立客户端的 SN 不会自动注册到 MqOperate
     IpAddress = "127.0.0.1",
     Port = 1883,                      // 库默认 6688，需改标准端口
     UserName = null,                   // 默认 "shunnet"，不需要认证时设 null
@@ -95,7 +95,7 @@ Address address = new Address
             AddressMqParam = new AddressMq
             {
                 // ISns 格式: "{完整命名空间}.{类名}.{Basics.SN}"
-                // 空则广播给所有已打开 MQ 实例
+                // 空列表向 MqOperate 中的活动实例广播，发送前检查连接状态
                 ISns = new List<string> { "Snet.Mqtt.client.MqttClientOperate.mqtt-target" },
                 Topic = "factory/siemens",
                 // ContentFormat: {0} = 点位值，可包含地址前缀
@@ -119,7 +119,7 @@ Address address = new Address
 };
 #endregion
 
-#region 4. 启动订阅（数据变化自动触发转发）
+#region 4. 启动订阅（自动转发由读值质量触发，ChangeOut 只控制轮询通知）
 // 异步信息事件（状态变化/告警）
 siemens.OnInfoEventAsync += async (sender, e) =>
 {
@@ -137,8 +137,8 @@ siemens.OnDataEventAsync += async (sender, e) =>
     {
         foreach (var kv in data)
         {
-            if (kv.Value.Quality == QualityType.Normal)
-                LogHelper.Info($"📡 {kv.Key} = {kv.Value.ResultValue}");
+            if (kv.Value.Quality != QualityType.Normal) continue;
+            LogHelper.Info($"📡 {kv.Key} = {kv.Value.ResultValue}");
 
             // 【手动转发替代方案】未配置 config/mq 注册时，可在此手动生产：
             // await mqClient.ProduceAsync("factory/siemens", $"{kv.Key} = {kv.Value.ResultValue}");
@@ -153,7 +153,7 @@ if (!daqResult.Status)
     LogHelper.Error($"订阅失败: {daqResult.Message}");
     return;
 }
-LogHelper.Info($"订阅已启动，数据自动转发到 MQTT topic: factory/siemens");
+LogHelper.Info("订阅已启动，请在消费端核对 factory/siemens 的收值");
 #endregion
 
 #region 5. 保持运行
@@ -161,7 +161,7 @@ Console.WriteLine("采集+转发已启动，按任意键停止...");
 Console.ReadKey();
 
 await siemens.OffAsync();
-await mqClient.OffAsync();
+await mqClient.OffAsync(); // 仅手动转发时使用
 #endregion
 ```
 
@@ -252,13 +252,13 @@ await modbus.OffAsync();
 
 ### 2.3 场景模板：采集 + 广播所有 MQ
 
-**原理：** `ISns = null` 或空列表 = 转发到所有已打开的 MQ 实例
+框架的 `ISns` 为 `null` 或空列表时广播给注册的活动实例。Daq 宿主的项目绑定规则见[转发模式](forwarding.md)。
 
 ```csharp
 AddressMqParam = new AddressMq
 {
-    // ISns 留空 → 广播给所有「经 config/mq 注册且已打开」的 MQ 实例（InstanceIoc 中的实例）
-    // ⚠️ 代码 new + OnAsync 创建的实例不在 InstanceIoc 中，不会收到广播
+    // 广播给 MqOperate 注册的活动实例，跳过状态检查失败的连接
+    // 单独创建并连接的客户端不会因此加入广播列表
     ISns = null,
     Topic = "broadcast/all",
 }

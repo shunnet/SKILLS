@@ -2,7 +2,7 @@
 name: plugindev-skill
 description: 为 Snet.Iot.Daq 新增、修改或审查 IDaq 和 IMq 插件，核对框架契约、生命周期、依赖兼容及宿主装载。
 metadata:
-  version: 1.0.2.18
+  version: 1.0.2.19
   hermes:
     tags: [plugin-development, daq, iot, dotnet, contract, code-generation, mq, middleware]
     related_skills: [daq-skill, mq-skill]

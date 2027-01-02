@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 变更 |
 |:---|:---|:---|
+| 1.0.2.19 | 2027-01-02 | source_commit=Daq@949b93f，include_worktree=true（Daq 未提交清单见本轮 application-review.json）。补充插件在批次转发、回调等待和失败后恢复中的验收条件。 说明宿主对自定义字符串生产者的兼容。 |
 | 1.0.2.18 | 2026-12-28 | source_commit=Shunnet@a9531c0，include_worktree=false。补充插件驱动的组包与还原检查，覆盖逆序点表、实际请求单位、跨区分帧和同名解包，区分 DB 采集文本和 JSON 输出。对应当前源码，已核对稳定包 26.357.1 的差异。 |
 | 1.0.2.17 | 2026-12-28 | source_commit=Daq@6ddb076、Shunnet@fd195b3（包 26.357.1），include_worktree=false。补充属性编辑、目录探测、宿主契约、依赖核对与联调流程。版本号移入 `metadata.version`。 |
 | 1.0.2.16 | 2026-12-27 | source_commit=Shunnet@2473ebf、Daq@af4fb7d，include_worktree=true（仅 Shunnet 的 Snet/Snet.sln 增加 Deploy 工程，未作为运行时行为依据）。更新插件装载、生命周期及同名产物保护，修复令牌传参、订阅表共享和部分退订示例。安装基线 26.357.1。 |
